@@ -1,0 +1,19 @@
+# Hide project/tooling files from public Cloudflare static assets
+.env*
+.git
+.gitignore
+.assetsignore
+.wrangler
+node_modules
+dist
+src
+public
+package.json
+package-lock.json
+bun.lock
+tsconfig.json
+vite.config.ts
+metadata.json
+wrangler.jsonc
+README.md
+*.log

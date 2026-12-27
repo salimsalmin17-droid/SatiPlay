@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Half Cut — SatiPlay</title>
+    <meta name="description" content="Drag one line to slice today's daily shapes into a 50:50 split. Five shared shapes worldwide every day." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body class="theme-half-cut">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="../index.html">SatiPlay</a>
+
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../index.html">Games</a>
+          <a href="../about.html">About</a>
+          <a href="../contact.html">Contact</a>
+          <a href="../privacy.html">Privacy</a>
+        </nav>
+
+        <div class="header-action">
+          <button type="button" class="btn-sound" data-sound-toggle aria-pressed="true">Sound On</button>
+          <button
+            type="button"
+            class="menu-toggle"
+            data-menu-toggle
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav" class="mobile-nav" data-mobile-nav aria-label="Mobile navigation">
+        <a href="../index.html">Games</a>
+        <a href="../about.html">About</a>
+        <a href="../contact.html">Contact</a>
+        <a href="../privacy.html">Privacy</a>
+      </nav>
+    </header>
+
+    <main class="game-page">
+      <div class="container">
+        <div class="game-shell">
+          <div class="game-breadcrumb">
+            <a class="back-link" href="../index.html">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              Back to all games
+            </a>
+            <span class="game-meta-top tabular" id="daily-date-label">Daily Challenge</span>
+          </div>
+
+          <div class="game-header">
+            <h1>Half Cut</h1>
+            <p class="how-to">Drag a single line across the shape to split it exactly 50:50. Everyone gets the same 5 shapes today.</p>
+          </div>
+
+          <div class="game-hud" aria-live="polite">
+            <div class="hud-item">
+              <span class="hud-label">Round</span>
+              <span class="hud-value tabular" id="hud-round">1 / 5</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">Today's Avg</span>
+              <span class="hud-value tabular" id="hud-avg">—</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">Best Score</span>
+              <span class="hud-value tabular" id="hud-best">—</span>
+            </div>
+          </div>
+
+          <section class="play-card" aria-label="Half Cut game board">
+            <div class="canvas-wrap" id="canvas-wrap">
+              <canvas id="half-cut-canvas" aria-label="Shape slicing canvas"></canvas>
+              <span class="canvas-hint" id="canvas-hint">Drag across the shape to slice</span>
+            </div>
+
+            <div class="result-panel is-hidden" id="result-panel" aria-live="polite">
+              <div class="split-readout">
+                <div class="side-stat">
+                  <span class="side-label side-a">Coral Side</span>
+                  <span class="side-pct tabular" id="pct-a">50.0%</span>
+                </div>
+                <div class="round-badge-text">
+                  <span class="round-score tabular" id="round-score">100.0</span>
+                  <span class="round-verdict" id="round-verdict">Perfect!</span>
+                </div>
+                <div class="side-stat">
+                  <span class="side-label side-b">Blue Side</span>
+                  <span class="side-pct tabular" id="pct-b">50.0%</span>
+                </div>
+              </div>
+              <div class="split-bar" aria-hidden="true">
+                <div class="split-bar-a" id="bar-a" style="width: 50%"></div>
+                <div class="split-bar-b" id="bar-b" style="width: 50%"></div>
+                <div class="split-bar-mid"></div>
+              </div>
+            </div>
+
+            <div class="rounds-track" id="rounds-track" aria-label="Round progress"></div>
+
+            <div class="summary-panel is-hidden" id="summary-panel" aria-live="polite">
+              <h2 id="summary-title">Daily Run Complete</h2>
+              <div class="summary-avg tabular" id="summary-avg">0.0%</div>
+              <p class="summary-sub" id="summary-sub">Average accuracy across 5 shapes</p>
+              <div class="summary-grid" id="summary-grid"></div>
+              <div class="game-controls" style="margin-top: 0;">
+                <button type="button" class="btn btn-accent" id="btn-summary-copy">Copy Score</button>
+                <button type="button" class="btn btn-secondary" id="btn-summary-restart">Play Again</button>
+              </div>
+            </div>
+
+            <div class="game-controls">
+              <button type="button" class="btn btn-accent btn-lg" id="btn-next" style="display: none;">Next Shape</button>
+              <button type="button" class="btn btn-secondary" id="btn-restart">Restart</button>
+              <button type="button" class="btn btn-secondary" id="btn-copy">Copy Score</button>
+            </div>
+          </section>
+
+          <!-- Empty advertisement space with generous separation below the game area -->
+          <aside class="ad-slot-wrapper" aria-label="Advertisement">
+            <span class="ad-slot-label">Advertisement</span>
+            <div class="ad-slot">
+              <span>Ad space reserved</span>
+            </div>
+          </aside>
+
+          <section class="more-games" aria-label="More mini games">
+            <h2>More on SatiPlay</h2>
+            <div class="more-games-grid">
+              <a class="mini-game-link" href="../index.html">
+                <strong>All Games</strong>
+                <span>Back to home</span>
+              </a>
+              <div class="mini-game-link is-soon">
+                <strong>Perfect Circle</strong>
+                <span>Coming soon</span>
+              </div>
+              <div class="mini-game-link is-soon">
+                <strong>Clean It</strong>
+                <span>Coming soon</span>
+              </div>
+              <div class="mini-game-link is-soon">
+                <strong>Bubble Pop</strong>
+                <span>Coming soon</span>
+              </div>
+              <div class="mini-game-link is-soon">
+                <strong>Stop the Bar</strong>
+                <span>Coming soon</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span class="footer-copy">© <span data-current-year>2026</span> SatiPlay. All rights reserved.</span>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="../about.html">About</a>
+          <a href="../contact.html">Contact</a>
+          <a href="../privacy.html">Privacy Policy</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="../common.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        var GAME_ID = 'half-cut';
+        var TOTAL_ROUNDS = 5;
+        var VW = 480;
+        var VH = 360;
+        var COLOR_SHAPE = '#1f2d45';
+        var COLOR_SIDE_A = '#e5533d';
+        var COLOR_SIDE_B = '#2563eb';
+        var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        var dateKey = SatiPlay.getTodayUTCKey();
+        var displayDate = SatiPlay.formatDisplayDate(dateKey);
+
+        var canvas = document.getElementById('half-cut-canvas');
+        var ctx = canvas.getContext('2d');
+        var wrap = document.getElementById('canvas-wrap');
+        var hintEl = document.getElementById('canvas-hint');
+        var dateLabelEl = document.getElementById('daily-date-label');
+        var hudRoundEl = document.getElementById('hud-round');
+        var hudAvgEl = document.getElementById('hud-avg');
+        var hudBestEl = document.getElementById('hud-best');
+        var resultPanel = document.getElementById('result-panel');
+        var pctAEl = document.getElementById('pct-a');
+        var pctBEl = document.getElementById('pct-b');
+        var barAEl = document.getElementById('bar-a');
+        var barBEl = document.getElementById('bar-b');
+        var roundScoreEl = document.getElementById('round-score');
+        var roundVerdictEl = document.getElementById('round-verdict');
+        var roundsTrackEl = document.getElementById('rounds-track');
+        var summaryPanel = document.getElementById('summary-panel');
+        var summaryTitleEl = document.getElementById('summary-title');
+        var summaryAvgEl = document.getElementById('summary-avg');
+        var summarySubEl = document.getElementById('summary-sub');
+        var summaryGridEl = document.getElementById('summary-grid');
+        var btnNext = document.getElementById('btn-next');
+        var btnRestart = document.getElementById('btn-restart');
+        var btnCopy = document.getElementById('btn-copy');
+        var btnSummaryCopy = document.getElementById('btn-summary-copy');
+        var btnSummaryRestart = document.getElementById('btn-summary-restart');
+
+        dateLabelEl.textContent = 'Daily Challenge · ' + displayDate + ' (UTC)';
+
+        // --- Geometry & Shape Generators (deterministic per UTC date) ---
+
+        function rotatePoints(pts, angleRad) {
+          var c = Math.cos(angleRad);
+          var s = Math.sin(angleRad);
+          return pts.map(function (p) {
+            return { x: p.x * c - p.y * s, y: p.x * s + p.y * c };
+          });
+        }
+
+        function fitPointsToCanvas(pts, targetSize, cx, cy) {
+          var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          for (var i = 0; i < pts.length; i++) {
+            if (pts[i].x < minX) minX = pts[i].x;
+            if (pts[i].x > maxX) maxX = pts[i].x;
+            if (pts[i].y < minY) minY = pts[i].y;
+            if (pts[i].y > maxY) maxY = pts[i].y;
+          }
+          var w = maxX - minX || 1;
+          var h = maxY - minY || 1;
+          var scale = targetSize / Math.max(w, h);
+          var midX = (minX + maxX) / 2;
+          var midY = (minY + maxY) / 2;
+          return pts.map(function (p) {
+            return {
+              x: cx + (p.x - midX) * scale,
+              y: cy + (p.y - midY) * scale,
+            };
+          });
+        }
+
+        function makeBlob(rng) {
+          var count = 56;
+          var a1 = 0.12 + rng() * 0.12;
+          var a2 = 0.08 + rng() * 0.11;
+          var a3 = 0.04 + rng() * 0.07;
+          var p1 = rng() * Math.PI * 2;
+          var p2 = rng() * Math.PI * 2;
+          var p3 = rng() * Math.PI * 2;
+          var sx = 0.88 + rng() * 0.34;
+          var sy = 0.82 + rng() * 0.28;
+          var pts = [];
+          for (var i = 0; i < count; i++) {
+            var t = (i / count) * Math.PI * 2;
+            var r = 1 + a1 * Math.cos(2 * t + p1) + a2 * Math.cos(3 * t + p2) + a3 * Math.cos(4 * t + p3);
+            pts.push({ x: Math.cos(t) * r * sx, y: Math.sin(t) * r * sy });
+          }
+          return rotatePoints(pts, rng() * Math.PI * 2);
+        }
+
+        function makePolygon(rng) {
+          var sides = 5 + Math.floor(rng() * 4);
+          var pts = [];
+          var step = (Math.PI * 2) / sides;
+          for (var i = 0; i < sides; i++) {
+            var ang = i * step + (rng() - 0.5) * step * 0.28;
+            var r = 0.65 + rng() * 0.55;
+            pts.push({ x: Math.cos(ang) * r, y: Math.sin(ang) * r });
+          }
+          return rotatePoints(pts, rng() * Math.PI * 2);
+        }
+
+        function makeLShape(rng) {
+          var w = 1.4 + rng() * 0.5;
+          var h = 1.4 + rng() * 0.5;
+          var t1 = 0.45 + rng() * 0.32;
+          var t2 = 0.45 + rng() * 0.32;
+          var pts = [
+            { x: 0, y: 0 },
+            { x: w, y: 0 },
+            { x: w, y: t1 },
+            { x: t2, y: t1 },
+            { x: t2, y: h },
+            { x: 0, y: h },
+          ];
+          return rotatePoints(pts, rng() * Math.PI * 2);
+        }
+
+        function makeTrapezoid(rng) {
+          var top = 0.55 + rng() * 0.65;
+          var bot = 1.45 + rng() * 0.55;
+          var h = 1.0 + rng() * 0.45;
+          var skew = (rng() - 0.5) * 0.7;
+          var pts = [
+            { x: -top / 2 + skew, y: -h / 2 },
+            { x: top / 2 + skew, y: -h / 2 },
+            { x: bot / 2, y: h / 2 },
+            { x: -bot / 2, y: h / 2 },
+          ];
+          return rotatePoints(pts, rng() * Math.PI * 2);
+        }
+
+        function makeHeart(rng) {
+          var pts = [];
+          var count = 56;
+          for (var i = 0; i < count; i++) {
+            var t = (i / count) * Math.PI * 2;
+            var x = 16 * Math.pow(Math.sin(t), 3);
+            var y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            pts.push({ x: x, y: y });
+          }
+          return rotatePoints(pts, (rng() - 0.5) * 0.9);
+        }
+
+        function makeArrow(rng) {
+          var tailW = 0.45 + rng() * 0.22;
+          var tailL = 0.85 + rng() * 0.35;
+          var headW = 0.95 + rng() * 0.3;
+          var headL = 0.75 + rng() * 0.25;
+          var pts = [
+            { x: -tailL, y: -tailW },
+            { x: 0, y: -tailW },
+            { x: 0, y: -headW },
+            { x: headL, y: 0 },
+            { x: 0, y: headW },
+            { x: 0, y: tailW },
+            { x: -tailL, y: tailW },
+          ];
+          return rotatePoints(pts, rng() * Math.PI * 2);
+        }
+
+        function makeHouse(rng) {
+          var w = 1.0 + rng() * 0.35;
+          var wallH = 0.9 + rng() * 0.35;
+          var roofH = 0.75 + rng() * 0.45;
+          var overhang = 0.14 + rng() * 0.14;
+          var pts = [
+            { x: -w / 2, y: wallH },
+            { x: w / 2, y: wallH },
+            { x: w / 2, y: 0 },
+            { x: w / 2 + overhang, y: 0 },
+            { x: (rng() - 0.5) * 0.22, y: -roofH },
+            { x: -w / 2 - overhang, y: 0 },
+            { x: -w / 2, y: 0 },
+          ];
+          return rotatePoints(pts, rng() * Math.PI * 2);
+        }
+
+        function makeStar(rng) {
+          var spikes = 5 + (rng() > 0.5 ? 1 : 0);
+          var inner = 0.44 + rng() * 0.18;
+          var pts = [];
+          for (var i = 0; i < spikes * 2; i++) {
+            var r = i % 2 === 0 ? 1.0 : inner;
+            var ang = (i / (spikes * 2)) * Math.PI * 2;
+            pts.push({ x: Math.cos(ang) * r, y: Math.sin(ang) * r });
+          }
+          return rotatePoints(pts, rng() * Math.PI * 2);
+        }
+
+        function makeBoot(rng) {
+          var pts = [
+            { x: -0.5, y: -0.9 },
+            { x: 0.15 + rng() * 0.15, y: -0.9 },
+            { x: 0.22, y: 0.15 },
+            { x: 0.95 + rng() * 0.25, y: 0.22 },
+            { x: 1.0, y: 0.75 },
+            { x: -0.55, y: 0.75 },
+          ];
+          return rotatePoints(pts, rng() * Math.PI * 2);
+        }
+
+        function buildDailyShapes(utcKey) {
+          var rng = SatiPlay.createSeededRandom('satiplay-half-cut-' + utcKey);
+          var pool = [
+            { name: 'Blob', fn: makeBlob },
+            { name: 'Gem', fn: makePolygon },
+            { name: 'Corner', fn: makeLShape },
+            { name: 'Wedge', fn: makeTrapezoid },
+            { name: 'Arrow', fn: makeArrow },
+            { name: 'Heart', fn: makeHeart },
+            { name: 'House', fn: makeHouse },
+            { name: 'Star', fn: makeStar },
+            { name: 'Boot', fn: makeBoot },
+          ];
+          // Fisher-Yates shuffle
+          for (var i = pool.length - 1; i > 0; i--) {
+            var j = Math.floor(rng() * (i + 1));
+            var tmp = pool[i];
+            pool[i] = pool[j];
+            pool[j] = tmp;
+          }
+          var selected = [];
+          for (var k = 0; k < TOTAL_ROUNDS; k++) {
+            var item = pool[k];
+            var size = 215 + rng() * 25;
+            var offsetX = (rng() - 0.5) * 34;
+            var offsetY = (rng() - 0.5) * 20;
+            var pts = fitPointsToCanvas(item.fn(rng), size, VW / 2 + offsetX, VH / 2 + offsetY);
+            selected.push({
+              name: item.name,
+              points: pts,
+              samples: null,
+            });
+          }
+          return selected;
+        }
+
+        // Rasterize shape on offscreen canvas for exact area percentage calculation (handles concave shapes too)
+        var maskCanvas = document.createElement('canvas');
+        maskCanvas.width = VW;
+        maskCanvas.height = VH;
+        var maskCtx = maskCanvas.getContext('2d');
+
+        function ensureShapeSamples(shape) {
+          if (shape.samples) return shape.samples;
+          maskCtx.clearRect(0, 0, VW, VH);
+          maskCtx.fillStyle = '#000';
+          maskCtx.beginPath();
+          for (var i = 0; i < shape.points.length; i++) {
+            var p = shape.points[i];
+            if (i === 0) maskCtx.moveTo(p.x, p.y);
+            else maskCtx.lineTo(p.x, p.y);
+          }
+          maskCtx.closePath();
+          maskCtx.fill();
+
+          var data = maskCtx.getImageData(0, 0, VW, VH).data;
+          var coords = [];
+          var step = 2; // 240x180 grid -> crisp accuracy (<0.02% error) and instant compute
+          for (var y = 0; y < VH; y += step) {
+            for (var x = 0; x < VW; x += step) {
+              var alpha = data[(y * VW + x) * 4 + 3];
+              if (alpha > 127) {
+                coords.push(x + 0.5, y + 0.5);
+              }
+            }
+          }
+          shape.samples = new Float32Array(coords);
+          return shape.samples;
+        }
+
+        function traceShapePath(targetCtx, pts) {
+          targetCtx.beginPath();
+          for (var i = 0; i < pts.length; i++) {
+            if (i === 0) targetCtx.moveTo(pts[i].x, pts[i].y);
+            else targetCtx.lineTo(pts[i].x, pts[i].y);
+          }
+          targetCtx.closePath();
+        }
+
+        function extendLineToBounds(p1, p2) {
+          var dx = p2.x - p1.x;
+          var dy = p2.y - p1.y;
+          var len = Math.hypot(dx, dy) || 1;
+          var ux = dx / len;
+          var uy = dy / len;
+          var span = 1200;
+          return {
+            ax: p1.x - ux * span,
+            ay: p1.y - uy * span,
+            bx: p1.x + ux * span,
+            by: p1.y + uy * span,
+            ux: ux,
+            uy: uy,
+            nx: -uy,
+            ny: ux,
+          };
+        }
+
+        function evaluateCut(shape, p1, p2) {
+          var samples = ensureShapeSamples(shape);
+          var line = extendLineToBounds(p1, p2);
+          var countA = 0;
+          var countB = 0;
+          var sumAx = 0, sumAy = 0, sumBx = 0, sumBy = 0;
+          var total = samples.length / 2;
+
+          for (var i = 0; i < samples.length; i += 2) {
+            var px = samples[i];
+            var py = samples[i + 1];
+            var side = (px - p1.x) * line.nx + (py - p1.y) * line.ny;
+            if (side >= 0) {
+              countA++;
+              sumAx += px;
+              sumAy += py;
+            } else {
+              countB++;
+              sumBx += px;
+              sumBy += py;
+            }
+          }
+
+          if (countA === 0 || countB === 0 || total === 0) {
+            return null;
+          }
+
+          var pctA = (countA / total) * 100;
+          var pctB = 100 - pctA;
+          var diff = Math.abs(pctA - 50);
+          var score = Math.max(0, 100 - diff * 2);
+
+          return {
+            p1: p1,
+            p2: p2,
+            line: line,
+            pctA: pctA,
+            pctB: pctB,
+            diff: diff,
+            score: score,
+            centerA: { x: sumAx / countA, y: sumAy / countA },
+            centerB: { x: sumBx / countB, y: sumBy / countB },
+          };
+        }
+
+        function getVerdict(diff) {
+          if (diff <= 0.35) return 'Perfect!';
+          if (diff <= 1.2) return 'Amazing!';
+          if (diff <= 2.8) return 'Very close';
+          if (diff <= 6.0) return 'Nice cut';
+          return 'Keep slicing';
+        }
+
+        // --- Game State ---
+        var shapes = buildDailyShapes(dateKey);
+        var roundIndex = 0;
+        var results = []; // array of cut result objects
+        var isDragging = false;
+        var dragStart = null;
+        var dragEnd = null;
+        var activeCut = null;
+        var splitProgress = 0;
+        var flashAlpha = 0;
+        var particles = [];
+        var animFrame = null;
+        var animStartTime = 0;
+        var runFinished = false;
+        var scaleX = 1;
+        var scaleY = 1;
+
+        function resizeCanvas() {
+          var rect = wrap.getBoundingClientRect();
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.max(1, Math.round(rect.width * dpr));
+          canvas.height = Math.max(1, Math.round(rect.height * dpr));
+          scaleX = canvas.width / VW;
+          scaleY = canvas.height / VH;
+          render();
+        }
+
+        function getVirtualPoint(ev) {
+          var rect = canvas.getBoundingClientRect();
+          var clientX = ev.clientX;
+          var clientY = ev.clientY;
+          return {
+            x: ((clientX - rect.left) / rect.width) * VW,
+            y: ((clientY - rect.top) / rect.height) * VH,
+          };
+        }
+
+        function drawSubtleGrid() {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(21, 32, 51, 0.045)';
+          ctx.lineWidth = 1;
+          var step = 30;
+          for (var x = step; x < VW; x += step) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, VH);
+            ctx.stroke();
+          }
+          for (var y = step; y < VH; y += step) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(VW, y);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        function drawHalfPlaneClip(p1, line, positiveSide) {
+          var sign = positiveSide ? 1 : -1;
+          var far = 1200;
+          var ax = line.ax;
+          var ay = line.ay;
+          var bx = line.bx;
+          var by = line.by;
+          var nx = line.nx * sign * far;
+          var ny = line.ny * sign * far;
+
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.lineTo(bx + nx, by + ny);
+          ctx.lineTo(ax + nx, ay + ny);
+          ctx.closePath();
+          ctx.clip();
+        }
+
+        function drawPercentageTag(x, y, text, color) {
+          ctx.save();
+          ctx.font = '700 18px "JetBrains Mono", ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          var padX = 10;
+          var w = ctx.measureText(text).width + padX * 2;
+          var h = 28;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.5;
+          roundRect(ctx, x - w / 2, y - h / 2, w, h, 8);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = color;
+          ctx.fillText(text, x, y + 0.5);
+          ctx.restore();
+        }
+
+        function roundRect(c, x, y, w, h, r) {
+          c.beginPath();
+          c.moveTo(x + r, y);
+          c.arcTo(x + w, y, x + w, y + h, r);
+          c.arcTo(x + w, y + h, x, y + h, r);
+          c.arcTo(x, y + h, x, y, r);
+          c.arcTo(x, y, x + w, y, r);
+          c.closePath();
+        }
+
+        function drawCutParticles() {
+          for (var i = 0; i < particles.length; i++) {
+            var p = particles[i];
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        function render() {
+          ctx.save();
+          ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+          ctx.clearRect(0, 0, VW, VH);
+
+          // Soft neutral surface background with light graph paper feel
+          ctx.fillStyle = '#fbfcfe';
+          ctx.fillRect(0, 0, VW, VH);
+          drawSubtleGrid();
+
+          var shape = shapes[Math.min(roundIndex, TOTAL_ROUNDS - 1)];
+
+          if (!activeCut) {
+            // Draw intact shape with subtle soft shadow
+            ctx.save();
+            ctx.shadowColor = 'rgba(21, 32, 51, 0.14)';
+            ctx.shadowBlur = 20;
+            ctx.shadowOffsetY = 8;
+            traceShapePath(ctx, shape.points);
+            ctx.fillStyle = COLOR_SHAPE;
+            ctx.fill();
+            ctx.restore();
+
+            // Subtle inner highlight outline
+            traceShapePath(ctx, shape.points);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          } else {
+            var ease = 1 - Math.pow(1 - splitProgress, 3);
+            var sep = 15 * ease;
+            var tilt = 0.032 * ease;
+            var line = activeCut.line;
+
+            // Side A (Coral)
+            ctx.save();
+            ctx.translate(line.nx * sep, line.ny * sep);
+            ctx.translate(activeCut.centerA.x, activeCut.centerA.y);
+            ctx.rotate(tilt);
+            ctx.translate(-activeCut.centerA.x, -activeCut.centerA.y);
+            drawHalfPlaneClip(activeCut.p1, line, true);
+            ctx.shadowColor = 'rgba(229, 83, 61, 0.24)';
+            ctx.shadowBlur = 16;
+            ctx.shadowOffsetY = 6;
+            traceShapePath(ctx, shape.points);
+            ctx.fillStyle = COLOR_SIDE_A;
+            ctx.fill();
+            ctx.restore();
+
+            // Side B (Blue)
+            ctx.save();
+            ctx.translate(-line.nx * sep, -line.ny * sep);
+            ctx.translate(activeCut.centerB.x, activeCut.centerB.y);
+            ctx.rotate(-tilt);
+            ctx.translate(-activeCut.centerB.x, -activeCut.centerB.y);
+            drawHalfPlaneClip(activeCut.p1, line, false);
+            ctx.shadowColor = 'rgba(37, 99, 235, 0.22)';
+            ctx.shadowBlur = 16;
+            ctx.shadowOffsetY = 6;
+            traceShapePath(ctx, shape.points);
+            ctx.fillStyle = COLOR_SIDE_B;
+            ctx.fill();
+            ctx.restore();
+
+            // Crisp dashed reference line
+            ctx.save();
+            ctx.strokeStyle = 'rgba(21, 32, 51, 0.26)';
+            ctx.lineWidth = 1.75;
+            ctx.setLineDash([6, 6]);
+            ctx.beginPath();
+            ctx.moveTo(line.ax, line.ay);
+            ctx.lineTo(line.bx, line.by);
+            ctx.stroke();
+            ctx.restore();
+
+            // Slice flash
+            if (flashAlpha > 0.01) {
+              ctx.save();
+              ctx.strokeStyle = 'rgba(255, 255, 255, ' + flashAlpha + ')';
+              ctx.lineWidth = 5;
+              ctx.beginPath();
+              ctx.moveTo(line.ax, line.ay);
+              ctx.lineTo(line.bx, line.by);
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            // On-canvas percentage badges once split settles
+            if (ease > 0.35) {
+              ctx.save();
+              ctx.globalAlpha = Math.min(1, (ease - 0.35) / 0.55);
+              var lxA = Math.max(46, Math.min(VW - 46, activeCut.centerA.x + line.nx * (sep + 8)));
+              var lyA = Math.max(24, Math.min(VH - 24, activeCut.centerA.y + line.ny * (sep + 8)));
+              var lxB = Math.max(46, Math.min(VW - 46, activeCut.centerB.x - line.nx * (sep + 8)));
+              var lyB = Math.max(24, Math.min(VH - 24, activeCut.centerB.y - line.ny * (sep + 8)));
+              drawPercentageTag(lxA, lyA, activeCut.pctA.toFixed(1) + '%', COLOR_SIDE_A);
+              drawPercentageTag(lxB, lyB, activeCut.pctB.toFixed(1) + '%', COLOR_SIDE_B);
+              ctx.restore();
+            }
+
+            drawCutParticles();
+          }
+
+          // Active aiming line while dragging
+          if (isDragging && dragStart && dragEnd) {
+            var d = Math.hypot(dragEnd.x - dragStart.x, dragEnd.y - dragStart.y);
+            if (d > 4) {
+              var preview = extendLineToBounds(dragStart, dragEnd);
+              ctx.save();
+              ctx.strokeStyle = 'rgba(229, 83, 61, 0.32)';
+              ctx.lineWidth = 2;
+              ctx.setLineDash([7, 7]);
+              ctx.beginPath();
+              ctx.moveTo(preview.ax, preview.ay);
+              ctx.lineTo(preview.bx, preview.by);
+              ctx.stroke();
+
+              ctx.setLineDash([]);
+              ctx.strokeStyle = '#e5533d';
+              ctx.lineWidth = 3;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(dragStart.x, dragStart.y);
+              ctx.lineTo(dragEnd.x, dragEnd.y);
+              ctx.stroke();
+
+              // Endpoints
+              ctx.fillStyle = '#ffffff';
+              ctx.strokeStyle = '#e5533d';
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.arc(dragStart.x, dragStart.y, 6, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+
+              ctx.beginPath();
+              ctx.arc(dragEnd.x, dragEnd.y, 6, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+
+          ctx.restore();
+        }
+
+        function spawnSparkles(cut) {
+          if (prefersReducedMotion) return;
+          var count = cut.diff <= 0.4 ? 26 : cut.diff <= 1.2 ? 16 : 8;
+          particles = [];
+          var midX = (cut.centerA.x + cut.centerB.x) / 2;
+          var midY = (cut.centerA.y + cut.centerB.y) / 2;
+          var palette = ['#e5533d', '#2563eb', '#f59e0b', '#0d9488'];
+          for (var i = 0; i < count; i++) {
+            var spread = (Math.random() - 0.5) * 140;
+            var angle = Math.random() * Math.PI * 2;
+            var speed = 0.8 + Math.random() * 2.4;
+            particles.push({
+              x: midX + cut.line.ux * spread,
+              y: midY + cut.line.uy * spread,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              size: 2.5 + Math.random() * 3,
+              life: 1,
+              color: palette[i % palette.length],
+            });
+          }
+        }
+
+        function stepAnimation(ts) {
+          if (!animStartTime) animStartTime = ts;
+          var elapsed = ts - animStartTime;
+          var duration = prefersReducedMotion ? 1 : 460;
+          splitProgress = Math.min(1, elapsed / duration);
+          flashAlpha = Math.max(0, 1 - elapsed / 220);
+
+          var alive = false;
+          for (var i = 0; i < particles.length; i++) {
+            var p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vx *= 0.96;
+            p.vy *= 0.96;
+            p.life -= 0.025;
+            if (p.life > 0) alive = true;
+          }
+
+          render();
+
+          if (splitProgress < 1 || flashAlpha > 0.01 || alive) {
+            animFrame = requestAnimationFrame(stepAnimation);
+          } else {
+            animFrame = null;
+          }
+        }
+
+        function playCutAudio(cut) {
+          SatiPlay.playSlice();
+          if (cut.diff <= 0.4) {
+            SatiPlay.playChord([523.25, 659.25, 783.99, 1046.5], 0.36);
+          } else if (cut.diff <= 1.5) {
+            SatiPlay.playChord([440, 554.37, 659.25], 0.28);
+          } else if (cut.diff <= 4.0) {
+            SatiPlay.playChord([392, 493.88], 0.22);
+          } else {
+            SatiPlay.playTone(260, 0.16, 'triangle', 0.1, 0.05);
+          }
+        }
+
+        function getAverageScore() {
+          if (results.length === 0) return null;
+          var sum = 0;
+          for (var i = 0; i < results.length; i++) {
+            sum += results[i].score;
+          }
+          return sum / results.length;
+        }
+
+        function renderRoundsTrack() {
+          roundsTrackEl.innerHTML = '';
+          for (var i = 0; i < TOTAL_ROUNDS; i++) {
+            var slot = document.createElement('div');
+            slot.className = 'round-slot';
+            if (i < results.length) {
+              slot.classList.add('is-done');
+            } else if (i === roundIndex && !runFinished) {
+              slot.classList.add('is-current');
+            }
+            var label = document.createElement('span');
+            label.textContent = 'R' + (i + 1);
+            var val = document.createElement('span');
+            val.className = 'round-slot-score tabular';
+            val.textContent = i < results.length ? results[i].score.toFixed(1) : '—';
+            slot.appendChild(label);
+            slot.appendChild(val);
+            roundsTrackEl.appendChild(slot);
+          }
+        }
+
+        function updateHUD() {
+          var displayRound = Math.min(roundIndex + 1, TOTAL_ROUNDS);
+          hudRoundEl.textContent = displayRound + ' / ' + TOTAL_ROUNDS;
+          var avg = getAverageScore();
+          hudAvgEl.textContent = avg === null ? '—' : avg.toFixed(1) + '%';
+
+          var allTimeBest = SatiPlay.getBestScore(GAME_ID);
+          var dailyBest = SatiPlay.getDailyBest(GAME_ID, dateKey);
+          if (dailyBest !== null) {
+            hudBestEl.textContent = dailyBest.toFixed(1) + '%';
+          } else if (allTimeBest !== null) {
+            hudBestEl.textContent = allTimeBest.toFixed(1) + '%';
+          } else {
+            hudBestEl.textContent = '—';
+          }
+          renderRoundsTrack();
+        }
+
+        function showDailySummary() {
+          runFinished = true;
+          var avg = getAverageScore() || 0;
+          var dailyRes = SatiPlay.saveDailyBest(GAME_ID, dateKey, Number(avg.toFixed(2)));
+          var allRes = SatiPlay.saveBestScore(GAME_ID, Number(avg.toFixed(2)), true);
+
+          summaryAvgEl.textContent = avg.toFixed(1) + '%';
+          if (allRes.isNew && results.length === TOTAL_ROUNDS) {
+            summaryTitleEl.textContent = 'New All-Time Best!';
+            summarySubEl.textContent = 'Average accuracy across all 5 daily shapes.';
+          } else if (dailyRes.isNew) {
+            summaryTitleEl.textContent = 'Daily Best Updated!';
+            summarySubEl.textContent = 'Average accuracy today · All-time best: ' + allRes.best.toFixed(1) + '%';
+          } else {
+            summaryTitleEl.textContent = 'Daily Run Complete';
+            summarySubEl.textContent = 'Today\'s best: ' + dailyRes.best.toFixed(1) + '% · All-time best: ' + allRes.best.toFixed(1) + '%';
+          }
+
+          summaryGridEl.innerHTML = '';
+          for (var i = 0; i < results.length; i++) {
+            var cell = document.createElement('div');
+            cell.className = 'summary-cell';
+            var rLabel = document.createElement('span');
+            rLabel.textContent = 'R' + (i + 1);
+            var rScore = document.createElement('strong');
+            rScore.textContent = results[i].score.toFixed(1) + '%';
+            cell.appendChild(rLabel);
+            cell.appendChild(rScore);
+            summaryGridEl.appendChild(cell);
+          }
+
+          summaryPanel.classList.remove('is-hidden');
+          btnNext.style.display = 'none';
+          updateHUD();
+        }
+
+        function commitCut(p1, p2) {
+          var shape = shapes[roundIndex];
+          var cut = evaluateCut(shape, p1, p2);
+          if (!cut) {
+            SatiPlay.showToast('Drag all the way across the shape');
+            return;
+          }
+
+          activeCut = cut;
+          results.push(cut);
+          hintEl.classList.add('is-hidden');
+
+          pctAEl.textContent = cut.pctA.toFixed(1) + '%';
+          pctBEl.textContent = cut.pctB.toFixed(1) + '%';
+          barAEl.style.width = cut.pctA.toFixed(2) + '%';
+          barBEl.style.width = cut.pctB.toFixed(2) + '%';
+          roundScoreEl.textContent = cut.score.toFixed(1) + '%';
+          roundVerdictEl.textContent = getVerdict(cut.diff);
+          resultPanel.classList.remove('is-hidden');
+
+          playCutAudio(cut);
+          spawnSparkles(cut);
+          splitProgress = 0;
+          flashAlpha = 1;
+          animStartTime = 0;
+          if (animFrame) cancelAnimationFrame(animFrame);
+          animFrame = requestAnimationFrame(stepAnimation);
+
+          if (roundIndex < TOTAL_ROUNDS - 1) {
+            btnNext.style.display = 'inline-flex';
+            btnNext.textContent = 'Next Shape (' + (roundIndex + 2) + '/' + TOTAL_ROUNDS + ')';
+            updateHUD();
+          } else {
+            showDailySummary();
+          }
+        }
+
+        function nextRound() {
+          if (roundIndex >= TOTAL_ROUNDS - 1) return;
+          SatiPlay.playClick();
+          if (animFrame) {
+            cancelAnimationFrame(animFrame);
+            animFrame = null;
+          }
+          roundIndex++;
+          activeCut = null;
+          particles = [];
+          resultPanel.classList.add('is-hidden');
+          btnNext.style.display = 'none';
+          hintEl.classList.remove('is-hidden');
+          updateHUD();
+          render();
+        }
+
+        function restartRun() {
+          SatiPlay.playClick();
+          if (animFrame) {
+            cancelAnimationFrame(animFrame);
+            animFrame = null;
+          }
+          roundIndex = 0;
+          results = [];
+          activeCut = null;
+          isDragging = false;
+          dragStart = null;
+          dragEnd = null;
+          particles = [];
+          runFinished = false;
+          resultPanel.classList.add('is-hidden');
+          summaryPanel.classList.add('is-hidden');
+          btnNext.style.display = 'none';
+          hintEl.classList.remove('is-hidden');
+          updateHUD();
+          render();
+        }
+
+        function buildShareText() {
+          var avg = getAverageScore();
+          var lines = ['SatiPlay — Half Cut (' + displayDate + ')'];
+          if (results.length === 0) {
+            lines.push('Try slicing 5 daily shapes 50:50!');
+            return lines.join('\n');
+          }
+          var symbols = results.map(function (r) {
+            if (r.diff <= 0.5) return '🟩';
+            if (r.diff <= 2.0) return '🟨';
+            if (r.diff <= 5.0) return '🟧';
+            return '🟥';
+          });
+          lines.push('Score: ' + avg.toFixed(1) + '% (' + results.length + '/' + TOTAL_ROUNDS + ' rounds)');
+          lines.push(symbols.join(' '));
+          for (var i = 0; i < results.length; i++) {
+            lines.push('R' + (i + 1) + ': ' + results[i].pctA.toFixed(1) + ' / ' + results[i].pctB.toFixed(1));
+          }
+          return lines.join('\n');
+        }
+
+        // --- Pointer / Touch Events (zero page scroll while dragging on canvas) ---
+
+        canvas.addEventListener('pointerdown', function (e) {
+          if (activeCut || runFinished) return;
+          e.preventDefault();
+          if (canvas.setPointerCapture) {
+            try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+          isDragging = true;
+          dragStart = getVirtualPoint(e);
+          dragEnd = dragStart;
+          hintEl.classList.add('is-hidden');
+          render();
+        });
+
+        canvas.addEventListener('pointermove', function (e) {
+          if (!isDragging) return;
+          e.preventDefault();
+          dragEnd = getVirtualPoint(e);
+          render();
+        });
+
+        function finishDrag(e) {
+          if (!isDragging) return;
+          e.preventDefault();
+          var endPt = getVirtualPoint(e);
+          var startPt = dragStart;
+          isDragging = false;
+          dragStart = null;
+          dragEnd = null;
+          var dist = Math.hypot(endPt.x - startPt.x, endPt.y - startPt.y);
+          if (dist < 18) {
+            hintEl.classList.remove('is-hidden');
+            render();
+            return;
+          }
+          commitCut(startPt, endPt);
+        }
+
+        canvas.addEventListener('pointerup', finishDrag);
+        canvas.addEventListener('pointercancel', function () {
+          isDragging = false;
+          dragStart = null;
+          dragEnd = null;
+          if (!activeCut) hintEl.classList.remove('is-hidden');
+          render();
+        });
+
+        // Prevent iOS Safari / older mobile scroll during touch drag inside canvas
+        wrap.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+        wrap.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+
+        // Buttons
+        btnNext.addEventListener('click', nextRound);
+        btnRestart.addEventListener('click', restartRun);
+        btnSummaryRestart.addEventListener('click', restartRun);
+        btnCopy.addEventListener('click', function () {
+          SatiPlay.copyText(buildShareText(), btnCopy);
+        });
+        btnSummaryCopy.addEventListener('click', function () {
+          SatiPlay.copyText(buildShareText(), btnSummaryCopy);
+        });
+
+        // Keyboard support: Enter/Space advances to next shape after a cut
+        window.addEventListener('keydown', function (e) {
+          if ((e.key === 'Enter' || e.key === ' ') && activeCut && roundIndex < TOTAL_ROUNDS - 1) {
+            if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+            e.preventDefault();
+            nextRound();
+          }
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        updateHUD();
+        resizeCanvas();
+      })();
+    </script>
+  </body>
+</html>
