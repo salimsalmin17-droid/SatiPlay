@@ -20,6 +20,7 @@
   --half-cut-alt: #2563eb;
 
   --perfect-circle: #2563eb;
+  --perfect-circle-dark: #1d4ed8;
   --perfect-circle-soft: #eff6ff;
 
   --clean-it: #0d9488;
@@ -498,6 +499,7 @@ main {
   --card-accent: var(--perfect-circle);
   --card-soft: var(--perfect-circle-soft);
   --game-accent: var(--perfect-circle);
+  --game-accent-dark: var(--perfect-circle-dark);
 }
 
 .theme-clean-it {

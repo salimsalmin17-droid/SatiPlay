@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Perfect Circle — SatiPlay</title>
+    <meta name="description" content="Draw a circle in a single smooth stroke around the center dot and score your roundness." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body class="theme-perfect-circle">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="../index.html">SatiPlay</a>
+
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../index.html">Games</a>
+          <a href="../about.html">About</a>
+          <a href="../contact.html">Contact</a>
+          <a href="../privacy.html">Privacy</a>
+        </nav>
+
+        <div class="header-action">
+          <button type="button" class="btn-sound" data-sound-toggle aria-pressed="true">Sound On</button>
+          <button
+            type="button"
+            class="menu-toggle"
+            data-menu-toggle
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav" class="mobile-nav" data-mobile-nav aria-label="Mobile navigation">
+        <a href="../index.html">Games</a>
+        <a href="../about.html">About</a>
+        <a href="../contact.html">Contact</a>
+        <a href="../privacy.html">Privacy</a>
+      </nav>
+    </header>
+
+    <main class="game-page">
+      <div class="container">
+        <div class="game-shell">
+          <div class="game-breadcrumb">
+            <a class="back-link" href="../index.html">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              Back to all games
+            </a>
+            <span class="game-meta-top">Precision drawing · One stroke</span>
+          </div>
+
+          <div class="game-header">
+            <h1>Perfect Circle</h1>
+            <p class="how-to">Draw a circle around the center dot in one smooth stroke. Lift your finger or mouse to score its roundness.</p>
+          </div>
+
+          <div class="game-hud" aria-live="polite">
+            <div class="hud-item">
+              <span class="hud-label">Last Score</span>
+              <span class="hud-value tabular" id="hud-last">—</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">Best Score</span>
+              <span class="hud-value tabular" id="hud-best">—</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">Attempts</span>
+              <span class="hud-value tabular" id="hud-attempts">0</span>
+            </div>
+          </div>
+
+          <section class="play-card" aria-label="Perfect Circle game board">
+            <div class="canvas-wrap" id="canvas-wrap">
+              <canvas id="circle-canvas" aria-label="Circle drawing canvas"></canvas>
+              <span class="canvas-hint" id="canvas-hint">Draw one loop around the dot</span>
+            </div>
+
+            <div class="result-panel is-hidden" id="result-panel" aria-live="polite">
+              <div class="split-readout">
+                <div class="side-stat">
+                  <span class="side-label" style="color: var(--perfect-circle);">Roundness</span>
+                  <span class="side-pct tabular" id="res-roundness">0.0%</span>
+                </div>
+                <div class="round-badge-text">
+                  <span class="round-score tabular" id="res-score">0.0%</span>
+                  <span class="round-verdict" id="res-verdict">Nice circle</span>
+                </div>
+                <div class="side-stat">
+                  <span class="side-label" style="color: var(--text-muted);">Loop Closure</span>
+                  <span class="side-pct tabular" id="res-closure">0.0%</span>
+                </div>
+              </div>
+              <div class="split-bar" aria-hidden="true">
+                <div class="split-bar-a" id="res-bar" style="width: 0%; background: var(--perfect-circle);"></div>
+              </div>
+            </div>
+
+            <div class="game-controls">
+              <button type="button" class="btn btn-accent" id="btn-restart">Try Again</button>
+              <button type="button" class="btn btn-secondary" id="btn-copy">Copy Score</button>
+            </div>
+          </section>
+
+          <!-- Empty advertisement space with generous separation below the game area -->
+          <aside class="ad-slot-wrapper" aria-label="Advertisement">
+            <span class="ad-slot-label">Advertisement</span>
+            <div class="ad-slot">
+              <span>Ad space reserved</span>
+            </div>
+          </aside>
+
+          <section class="more-games" aria-label="More mini games">
+            <h2>More on SatiPlay</h2>
+            <div class="more-games-grid">
+              <a class="mini-game-link" href="../index.html">
+                <strong>All Games</strong>
+                <span>Back to home</span>
+              </a>
+              <a class="mini-game-link" href="half-cut.html">
+                <strong>Half Cut</strong>
+                <span>Live · Daily 50:50</span>
+              </a>
+              <div class="mini-game-link is-soon">
+                <strong>Clean It</strong>
+                <span>Coming soon</span>
+              </div>
+              <div class="mini-game-link is-soon">
+                <strong>Bubble Pop</strong>
+                <span>Coming soon</span>
+              </div>
+              <div class="mini-game-link is-soon">
+                <strong>Stop the Bar</strong>
+                <span>Coming soon</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span class="footer-copy">© <span data-current-year>2026</span> SatiPlay. All rights reserved.</span>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="../about.html">About</a>
+          <a href="../contact.html">Contact</a>
+          <a href="../privacy.html">Privacy Policy</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="../common.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        var GAME_ID = 'perfect-circle';
+        var VW = 480;
+        var VH = 360;
+        var CENTER_X = VW / 2;
+        var CENTER_Y = VH / 2;
+        var COLOR_BLUE = '#2563eb';
+        var COLOR_MINT = '#0d9488';
+        var COLOR_AMBER = '#d97706';
+        var COLOR_CORAL = '#e5533d';
+        var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        var canvas = document.getElementById('circle-canvas');
+        var ctx = canvas.getContext('2d');
+        var wrap = document.getElementById('canvas-wrap');
+        var hintEl = document.getElementById('canvas-hint');
+        var hudLastEl = document.getElementById('hud-last');
+        var hudBestEl = document.getElementById('hud-best');
+        var hudAttemptsEl = document.getElementById('hud-attempts');
+        var resultPanel = document.getElementById('result-panel');
+        var resRoundnessEl = document.getElementById('res-roundness');
+        var resScoreEl = document.getElementById('res-score');
+        var resVerdictEl = document.getElementById('res-verdict');
+        var resClosureEl = document.getElementById('res-closure');
+        var resBarEl = document.getElementById('res-bar');
+        var btnRestart = document.getElementById('btn-restart');
+        var btnCopy = document.getElementById('btn-copy');
+
+        var scaleX = 1;
+        var scaleY = 1;
+        var isDrawing = false;
+        var rawPoints = [];
+        var lastResult = null;
+        var attempts = 0;
+        var particles = [];
+        var animFrame = null;
+
+        function resizeCanvas() {
+          var rect = wrap.getBoundingClientRect();
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.max(1, Math.round(rect.width * dpr));
+          canvas.height = Math.max(1, Math.round(rect.height * dpr));
+          scaleX = canvas.width / VW;
+          scaleY = canvas.height / VH;
+          render();
+        }
+
+        function getVirtualPoint(ev) {
+          var rect = canvas.getBoundingClientRect();
+          return {
+            x: ((ev.clientX - rect.left) / rect.width) * VW,
+            y: ((ev.clientY - rect.top) / rect.height) * VH,
+          };
+        }
+
+        function resamplePoints(pts, targetCount) {
+          var cum = [0];
+          for (var i = 1; i < pts.length; i++) {
+            var d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+            cum.push(cum[i - 1] + d);
+          }
+          var totalLen = cum[cum.length - 1];
+          if (totalLen === 0) return pts.slice();
+
+          var out = [];
+          var seg = 0;
+          for (var k = 0; k < targetCount; k++) {
+            var target = (k / (targetCount - 1)) * totalLen;
+            while (seg < cum.length - 2 && cum[seg + 1] < target) {
+              seg++;
+            }
+            var segLen = cum[seg + 1] - cum[seg] || 1;
+            var t = (target - cum[seg]) / segLen;
+            out.push({
+              x: pts[seg].x + (pts[seg + 1].x - pts[seg].x) * t,
+              y: pts[seg].y + (pts[seg + 1].y - pts[seg].y) * t,
+            });
+          }
+          return out;
+        }
+
+        function normalizeAngleDelta(a) {
+          while (a > Math.PI) a -= Math.PI * 2;
+          while (a < -Math.PI) a += Math.PI * 2;
+          return a;
+        }
+
+        function evaluateCircle(pts) {
+          if (pts.length < 10) {
+            return { error: 'Draw a full loop around the dot' };
+          }
+
+          var totalLen = 0;
+          for (var i = 1; i < pts.length; i++) {
+            totalLen += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+          }
+          if (totalLen < 90) {
+            return { error: 'Try drawing a slightly bigger circle' };
+          }
+
+          var sampled = resamplePoints(pts, 120);
+          var cx = 0;
+          var cy = 0;
+          for (var j = 0; j < sampled.length; j++) {
+            cx += sampled[j].x;
+            cy += sampled[j].y;
+          }
+          cx /= sampled.length;
+          cy /= sampled.length;
+
+          // Measure total angular sweep around centroid
+          var sweep = 0;
+          var prevAngle = Math.atan2(sampled[0].y - cy, sampled[0].x - cx);
+          for (var m = 1; m < sampled.length; m++) {
+            var curAngle = Math.atan2(sampled[m].y - cy, sampled[m].x - cx);
+            sweep += normalizeAngleDelta(curAngle - prevAngle);
+            prevAngle = curAngle;
+          }
+          var absSweep = Math.abs(sweep);
+          if (absSweep < 5.05) {
+            return { error: 'Complete the full circle around the dot' };
+          }
+
+          var radii = [];
+          var sumR = 0;
+          for (var rIdx = 0; rIdx < sampled.length; rIdx++) {
+            var r = Math.hypot(sampled[rIdx].x - cx, sampled[rIdx].y - cy);
+            radii.push(r);
+            sumR += r;
+          }
+          var meanR = sumR / radii.length;
+          if (meanR < 24) {
+            return { error: 'Try drawing a slightly bigger circle' };
+          }
+
+          var sumSq = 0;
+          var maxDev = 0;
+          for (var vIdx = 0; vIdx < radii.length; vIdx++) {
+            var dev = Math.abs(radii[vIdx] - meanR);
+            sumSq += dev * dev;
+            if (dev > maxDev) maxDev = dev;
+          }
+          var stdR = Math.sqrt(sumSq / radii.length);
+          var relStd = stdR / meanR;
+          var relMax = maxDev / meanR;
+
+          var gap = Math.hypot(pts[pts.length - 1].x - pts[0].x, pts[pts.length - 1].y - pts[0].y);
+          var closureRatio = Math.min(1, gap / (2 * meanR));
+          var closurePct = Math.max(0, Math.min(100, (1 - closureRatio * 1.4) * 100));
+
+          // Light center penalty only when the loop is far from the dot
+          var centerDist = Math.hypot(cx - CENTER_X, cy - CENTER_Y);
+          var centerRatio = Math.max(0, centerDist / meanR - 0.18);
+          var centerPenalty = Math.min(1, centerRatio) * 14;
+
+          var roundnessOnly = Math.max(0, Math.min(100, 100 - (relStd * 160 + relMax * 30)));
+          var score = Math.max(
+            0,
+            Math.min(100, 100 - (relStd * 150 + relMax * 26 + closureRatio * 34 + centerPenalty))
+          );
+
+          // Check if dot is inside drawn circle (bonus clarity)
+          var dotOffset = centerDist;
+          if (dotOffset > meanR * 0.95) {
+            return { error: 'Try encircling the center dot' };
+          }
+
+          return {
+            score: Number(score.toFixed(1)),
+            roundness: Number(roundnessOnly.toFixed(1)),
+            closure: Number(closurePct.toFixed(1)),
+            cx: cx,
+            cy: cy,
+            meanR: meanR,
+            points: pts.slice(),
+            radii: radii,
+            sampled: sampled,
+          };
+        }
+
+        function getVerdict(score) {
+          if (score >= 96) return 'Masterpiece!';
+          if (score >= 91) return 'Remarkably round!';
+          if (score >= 84) return 'Very smooth!';
+          if (score >= 72) return 'Nice circle';
+          if (score >= 55) return 'A bit wobbly';
+          return 'Keep practicing';
+        }
+
+        function getSegmentColor(scoreOrError) {
+          if (scoreOrError < 0.06) return COLOR_MINT;
+          if (scoreOrError < 0.13) return COLOR_BLUE;
+          if (scoreOrError < 0.22) return COLOR_AMBER;
+          return COLOR_CORAL;
+        }
+
+        function getScoreColor(score) {
+          if (score >= 90) return COLOR_MINT;
+          if (score >= 75) return COLOR_BLUE;
+          if (score >= 55) return COLOR_AMBER;
+          return COLOR_CORAL;
+        }
+
+        function drawSubtleGrid() {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(21, 32, 51, 0.045)';
+          ctx.lineWidth = 1;
+          var step = 30;
+          for (var x = step; x < VW; x += step) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, VH);
+            ctx.stroke();
+          }
+          for (var y = step; y < VH; y += step) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(VW, y);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        function drawCenterTarget() {
+          ctx.save();
+          // Soft subtle crosshair
+          ctx.strokeStyle = 'rgba(37, 99, 235, 0.18)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(CENTER_X - 18, CENTER_Y);
+          ctx.lineTo(CENTER_X + 18, CENTER_Y);
+          ctx.moveTo(CENTER_X, CENTER_Y - 18);
+          ctx.lineTo(CENTER_X, CENTER_Y + 18);
+          ctx.stroke();
+
+          // Center dot
+          ctx.fillStyle = '#152033';
+          ctx.beginPath();
+          ctx.arc(CENTER_X, CENTER_Y, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(CENTER_X, CENTER_Y, 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function drawLiveStroke() {
+          if (rawPoints.length < 2) return;
+          var refR = Math.hypot(rawPoints[0].x - CENTER_X, rawPoints[0].y - CENTER_Y);
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 5;
+
+          for (var i = 1; i < rawPoints.length; i++) {
+            var p0 = rawPoints[i - 1];
+            var p1 = rawPoints[i];
+            var curR = Math.hypot(p1.x - CENTER_X, p1.y - CENTER_Y);
+            var err = refR > 12 ? Math.abs(curR - refR) / refR : 0;
+            ctx.strokeStyle = getSegmentColor(err);
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
+
+          // Starting dot marker
+          ctx.fillStyle = COLOR_BLUE;
+          ctx.beginPath();
+          ctx.arc(rawPoints[0].x, rawPoints[0].y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function drawEvaluatedResult(res) {
+          // Ideal fitted reference circle
+          ctx.save();
+          ctx.strokeStyle = 'rgba(21, 32, 51, 0.24)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.arc(res.cx, res.cy, res.meanR, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // Player stroke colored by deviation from ideal circle
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 5.5;
+          var pts = res.points;
+          for (var i = 1; i < pts.length; i++) {
+            var r = Math.hypot(pts[i].x - res.cx, pts[i].y - res.cy);
+            var relErr = Math.abs(r - res.meanR) / res.meanR;
+            ctx.strokeStyle = getSegmentColor(relErr);
+            ctx.beginPath();
+            ctx.moveTo(pts[i - 1].x, pts[i - 1].y);
+            ctx.lineTo(pts[i].x, pts[i].y);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Score badge inside the circle (avoid obscuring small circles)
+          var textColor = getScoreColor(res.score);
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          var labelY = res.cy;
+          ctx.font = '700 30px "JetBrains Mono", ui-monospace, monospace';
+          var scoreText = res.score.toFixed(1) + '%';
+          var w = ctx.measureText(scoreText).width + 24;
+          var h = 44;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+          ctx.strokeStyle = textColor;
+          ctx.lineWidth = 1.5;
+          roundRect(ctx, res.cx - w / 2, labelY - h / 2, w, h, 12);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = textColor;
+          ctx.fillText(scoreText, res.cx, labelY + 1);
+          ctx.restore();
+        }
+
+        function roundRect(c, x, y, w, h, r) {
+          c.beginPath();
+          c.moveTo(x + r, y);
+          c.arcTo(x + w, y, x + w, y + h, r);
+          c.arcTo(x + w, y + h, x, y + h, r);
+          c.arcTo(x, y + h, x, y, r);
+          c.arcTo(x, y, x + w, y, r);
+          c.closePath();
+        }
+
+        function drawParticles() {
+          for (var i = 0; i < particles.length; i++) {
+            var p = particles[i];
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        function render() {
+          ctx.save();
+          ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+          ctx.clearRect(0, 0, VW, VH);
+
+          ctx.fillStyle = '#fbfcfe';
+          ctx.fillRect(0, 0, VW, VH);
+          drawSubtleGrid();
+          drawCenterTarget();
+
+          if (isDrawing) {
+            drawLiveStroke();
+          } else if (lastResult) {
+            drawEvaluatedResult(lastResult);
+          }
+
+          drawParticles();
+          ctx.restore();
+        }
+
+        function spawnCelebration(res, isNewBest) {
+          if (prefersReducedMotion) return;
+          var count = isNewBest ? 32 : res.score >= 90 ? 22 : 10;
+          var palette = ['#2563eb', '#0d9488', '#f59e0b', '#60a5fa'];
+          particles = [];
+          for (var i = 0; i < count; i++) {
+            var ang = (i / count) * Math.PI * 2 + Math.random() * 0.25;
+            var px = res.cx + Math.cos(ang) * res.meanR;
+            var py = res.cy + Math.sin(ang) * res.meanR;
+            var speed = 0.9 + Math.random() * 2.1;
+            particles.push({
+              x: px,
+              y: py,
+              vx: Math.cos(ang) * speed,
+              vy: Math.sin(ang) * speed,
+              size: 2.5 + Math.random() * 3,
+              life: 1,
+              color: palette[i % palette.length],
+            });
+          }
+          if (animFrame) cancelAnimationFrame(animFrame);
+          animFrame = requestAnimationFrame(stepParticles);
+        }
+
+        function stepParticles() {
+          var alive = false;
+          for (var i = 0; i < particles.length; i++) {
+            var p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vx *= 0.96;
+            p.vy *= 0.96;
+            p.life -= 0.025;
+            if (p.life > 0) alive = true;
+          }
+          render();
+          if (alive) {
+            animFrame = requestAnimationFrame(stepParticles);
+          } else {
+            animFrame = null;
+          }
+        }
+
+        function playResultAudio(score, isNewBest) {
+          if (isNewBest && score >= 85) {
+            SatiPlay.playChord([523.25, 659.25, 783.99, 1046.5], 0.34);
+          } else if (score >= 90) {
+            SatiPlay.playChord([440, 554.37, 659.25], 0.28);
+          } else if (score >= 75) {
+            SatiPlay.playChord([392, 493.88], 0.22);
+          } else {
+            SatiPlay.playTone(280, 0.16, 'triangle', 0.09, 0);
+          }
+        }
+
+        function updateHUD() {
+          var best = SatiPlay.getBestScore(GAME_ID);
+          hudBestEl.textContent = best === null ? '—' : best.toFixed(1) + '%';
+          hudLastEl.textContent = lastResult ? lastResult.score.toFixed(1) + '%' : '—';
+          hudAttemptsEl.textContent = String(attempts);
+        }
+
+        function clearBoard() {
+          SatiPlay.playClick();
+          if (animFrame) {
+            cancelAnimationFrame(animFrame);
+            animFrame = null;
+          }
+          isDrawing = false;
+          rawPoints = [];
+          lastResult = null;
+          particles = [];
+          resultPanel.classList.add('is-hidden');
+          hintEl.classList.remove('is-hidden');
+          updateHUD();
+          render();
+        }
+
+        function buildShareText() {
+          var best = SatiPlay.getBestScore(GAME_ID);
+          var lines = ['SatiPlay — Perfect Circle'];
+          if (!lastResult && best === null) {
+            lines.push('Can you draw a 100% perfect circle in one stroke?');
+            return lines.join('\n');
+          }
+          if (lastResult) {
+            lines.push('Score: ' + lastResult.score.toFixed(1) + '% (' + getVerdict(lastResult.score) + ')');
+            lines.push('Roundness: ' + lastResult.roundness.toFixed(1) + '% · Closure: ' + lastResult.closure.toFixed(1) + '%');
+          }
+          if (best !== null) {
+            lines.push('Personal Best: ' + best.toFixed(1) + '%');
+          }
+          return lines.join('\n');
+        }
+
+        // --- Pointer / Touch Events ---
+        canvas.addEventListener('pointerdown', function (e) {
+          e.preventDefault();
+          if (canvas.setPointerCapture) {
+            try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+          if (animFrame) {
+            cancelAnimationFrame(animFrame);
+            animFrame = null;
+          }
+          isDrawing = true;
+          lastResult = null;
+          particles = [];
+          rawPoints = [getVirtualPoint(e)];
+          hintEl.classList.add('is-hidden');
+          resultPanel.classList.add('is-hidden');
+          SatiPlay.playTone(360, 0.05, 'sine', 0.05, 0);
+          render();
+        });
+
+        canvas.addEventListener('pointermove', function (e) {
+          if (!isDrawing) return;
+          e.preventDefault();
+          var pt = getVirtualPoint(e);
+          var prev = rawPoints[rawPoints.length - 1];
+          if (!prev || Math.hypot(pt.x - prev.x, pt.y - prev.y) >= 2.5) {
+            rawPoints.push(pt);
+            render();
+          }
+        });
+
+        function finishStroke(e) {
+          if (!isDrawing) return;
+          e.preventDefault();
+          isDrawing = false;
+          var evaluation = evaluateCircle(rawPoints);
+          rawPoints = [];
+
+          if (evaluation.error) {
+            hintEl.classList.remove('is-hidden');
+            SatiPlay.showToast(evaluation.error);
+            render();
+            return;
+          }
+
+          attempts++;
+          lastResult = evaluation;
+          var saveRes = SatiPlay.saveBestScore(GAME_ID, evaluation.score, true);
+          var scoreColor = getScoreColor(evaluation.score);
+
+          resRoundnessEl.textContent = evaluation.roundness.toFixed(1) + '%';
+          resScoreEl.textContent = evaluation.score.toFixed(1) + '%';
+          resVerdictEl.textContent = saveRes.isNew && attempts > 1 ? 'New best!' : getVerdict(evaluation.score);
+          resClosureEl.textContent = evaluation.closure.toFixed(1) + '%';
+          resBarEl.style.width = evaluation.score.toFixed(1) + '%';
+          resBarEl.style.background = scoreColor;
+          resultPanel.classList.remove('is-hidden');
+
+          updateHUD();
+          render();
+          playResultAudio(evaluation.score, saveRes.isNew);
+          if (evaluation.score >= 78 || saveRes.isNew) {
+            spawnCelebration(evaluation, saveRes.isNew);
+          }
+        }
+
+        canvas.addEventListener('pointerup', finishStroke);
+        canvas.addEventListener('pointercancel', function () {
+          isDrawing = false;
+          rawPoints = [];
+          if (!lastResult) hintEl.classList.remove('is-hidden');
+          render();
+        });
+
+        // Prevent page scrolling during touch drawing
+        wrap.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+        wrap.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+
+        btnRestart.addEventListener('click', clearBoard);
+        btnCopy.addEventListener('click', function () {
+          SatiPlay.copyText(buildShareText(), btnCopy);
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        updateHUD();
+        resizeCanvas();
+      })();
+    </script>
+  </body>
+</html>
