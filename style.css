@@ -28,6 +28,7 @@
   --clean-it-soft: #f0fdfa;
 
   --bubble-pop: #d97706;
+  --bubble-pop-dark: #b45309;
   --bubble-pop-soft: #fffbeb;
 
   --stop-bar: #7c3aed;
@@ -514,6 +515,7 @@ main {
   --card-accent: var(--bubble-pop);
   --card-soft: var(--bubble-pop-soft);
   --game-accent: var(--bubble-pop);
+  --game-accent-dark: var(--bubble-pop-dark);
 }
 
 .theme-stop-bar {

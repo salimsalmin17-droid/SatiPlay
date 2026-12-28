@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bubble Pop — SatiPlay</title>
+    <meta name="description" content="Pop sheets of glossy virtual bubble wrap with snappy animations and Web Audio sound effects." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../style.css" />
+    <style>
+      .bubble-sheet {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 12px;
+        padding: 18px;
+        border-radius: calc(var(--radius-lg) - 8px);
+        background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%);
+        border: 1px solid #fde68a;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        overscroll-behavior: contain;
+      }
+
+      .bubble-cell {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        border-radius: 50%;
+        border: 2px solid #f59e0b;
+        background: radial-gradient(circle at 34% 30%, #ffffff 0%, #fef3c7 26%, #fde68a 62%, #fbbf24 100%);
+        box-shadow:
+          0 4px 10px rgba(217, 119, 6, 0.22),
+          inset 0 -6px 10px rgba(180, 83, 9, 0.16),
+          inset 0 2px 4px rgba(255, 255, 255, 0.85);
+        padding: 0;
+        cursor: pointer;
+        touch-action: none;
+        transition: transform 120ms var(--ease-out), box-shadow 140ms var(--ease-out), background 160ms var(--ease-out), border-color 160ms var(--ease-out);
+      }
+
+      .bubble-cell::before {
+        content: '';
+        position: absolute;
+        top: 18%;
+        left: 22%;
+        width: 24%;
+        height: 16%;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.9);
+        transform: rotate(-28deg);
+        pointer-events: none;
+      }
+
+      .bubble-cell:hover:not(.is-popped) {
+        transform: scale(1.04);
+      }
+
+      .bubble-cell.is-popped {
+        border-color: rgba(217, 119, 6, 0.32);
+        background: radial-gradient(circle at 50% 50%, #f5e6c4 0%, #fef3c7 68%, #fde68a 100%);
+        box-shadow: inset 0 4px 8px rgba(180, 83, 9, 0.18);
+        transform: scale(0.92);
+        cursor: default;
+      }
+
+      .bubble-cell.is-popped::before {
+        opacity: 0;
+      }
+
+      .bubble-cell.is-popped::after {
+        content: '';
+        position: absolute;
+        inset: 22%;
+        border-radius: 50%;
+        border: 1.5px dashed rgba(180, 83, 9, 0.38);
+        pointer-events: none;
+      }
+
+      @keyframes bubble-burst {
+        0% {
+          transform: scale(1.1);
+        }
+        45% {
+          transform: scale(0.82);
+        }
+        100% {
+          transform: scale(0.92);
+        }
+      }
+
+      .bubble-cell.just-popped {
+        animation: bubble-burst 220ms var(--ease-out);
+      }
+
+      @media (max-width: 720px) {
+        .bubble-sheet {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: 10px;
+          padding: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body class="theme-bubble-pop">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="../index.html">SatiPlay</a>
+
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../index.html">Games</a>
+          <a href="../about.html">About</a>
+          <a href="../contact.html">Contact</a>
+          <a href="../privacy.html">Privacy</a>
+        </nav>
+
+        <div class="header-action">
+          <button type="button" class="btn-sound" data-sound-toggle aria-pressed="true">Sound On</button>
+          <button
+            type="button"
+            class="menu-toggle"
+            data-menu-toggle
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav" class="mobile-nav" data-mobile-nav aria-label="Mobile navigation">
+        <a href="../index.html">Games</a>
+        <a href="../about.html">About</a>
+        <a href="../contact.html">Contact</a>
+        <a href="../privacy.html">Privacy</a>
+      </nav>
+    </header>
+
+    <main class="game-page">
+      <div class="container">
+        <div class="game-shell">
+          <div class="game-breadcrumb">
+            <a class="back-link" href="../index.html">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              Back to all games
+            </a>
+            <span class="game-meta-top">Stress relief · Tap or swipe</span>
+          </div>
+
+          <div class="game-header">
+            <h1>Bubble Pop</h1>
+            <p class="how-to">Tap or drag your finger across the bubbles to pop every single one. Finish a sheet to unwrap a fresh one.</p>
+          </div>
+
+          <div class="game-hud" aria-live="polite">
+            <div class="hud-item">
+              <span class="hud-label">This Sheet</span>
+              <span class="hud-value tabular" id="hud-sheet">0 / 30</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">Sheets Done</span>
+              <span class="hud-value tabular" id="hud-sheets">0</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">Total Pops</span>
+              <span class="hud-value tabular" id="hud-total">0</span>
+            </div>
+          </div>
+
+          <section class="play-card" aria-label="Bubble wrap sheet">
+            <div class="bubble-sheet" id="bubble-sheet" role="group" aria-label="Bubble wrap grid"></div>
+
+            <div class="split-bar" style="margin-top: 14px;" aria-label="Sheet progress">
+              <div class="split-bar-a" id="pop-bar" style="width: 0%; background: var(--bubble-pop);"></div>
+            </div>
+
+            <div class="game-controls">
+              <button type="button" class="btn btn-accent" id="btn-restart">New Sheet</button>
+              <button type="button" class="btn btn-secondary" id="btn-copy">Copy Score</button>
+            </div>
+          </section>
+
+          <!-- Empty advertisement space with generous separation below the game area -->
+          <aside class="ad-slot-wrapper" aria-label="Advertisement">
+            <span class="ad-slot-label">Advertisement</span>
+            <div class="ad-slot">
+              <span>Ad space reserved</span>
+            </div>
+          </aside>
+
+          <section class="more-games" aria-label="More mini games">
+            <h2>More on SatiPlay</h2>
+            <div class="more-games-grid">
+              <a class="mini-game-link" href="../index.html">
+                <strong>All Games</strong>
+                <span>Back to home</span>
+              </a>
+              <a class="mini-game-link" href="half-cut.html">
+                <strong>Half Cut</strong>
+                <span>Live · Daily 50:50</span>
+              </a>
+              <a class="mini-game-link" href="perfect-circle.html">
+                <strong>Perfect Circle</strong>
+                <span>Live · One-stroke loop</span>
+              </a>
+              <a class="mini-game-link" href="clean-it.html">
+                <strong>Clean It</strong>
+                <span>Live · Scrub &amp; timer</span>
+              </a>
+              <div class="mini-game-link is-soon">
+                <strong>Stop the Bar</strong>
+                <span>Coming soon</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span class="footer-copy">© <span data-current-year>2026</span> SatiPlay. All rights reserved.</span>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="../about.html">About</a>
+          <a href="../contact.html">Contact</a>
+          <a href="../privacy.html">Privacy Policy</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="../common.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        var GAME_ID = 'bubble-pop';
+        var TOTAL_BUBBLES = 30;
+        var STORAGE_SHEETS = 'satiplay_bubble_sheets';
+
+        var sheetEl = document.getElementById('bubble-sheet');
+        var hudSheetEl = document.getElementById('hud-sheet');
+        var hudSheetsEl = document.getElementById('hud-sheets');
+        var hudTotalEl = document.getElementById('hud-total');
+        var popBarEl = document.getElementById('pop-bar');
+        var btnRestart = document.getElementById('btn-restart');
+        var btnCopy = document.getElementById('btn-copy');
+
+        var poppedCount = 0;
+        var isSwiping = false;
+        var totalPops = Math.round(SatiPlay.getBestScore(GAME_ID) || 0);
+        var sheetsDone = 0;
+        try {
+          sheetsDone = parseInt(window.localStorage.getItem(STORAGE_SHEETS) || '0', 10) || 0;
+        } catch (e) {
+          sheetsDone = 0;
+        }
+        var sheetFinishedTimer = null;
+
+        function saveTotals() {
+          SatiPlay.saveBestScore(GAME_ID, totalPops, true);
+          try {
+            window.localStorage.setItem(STORAGE_SHEETS, String(sheetsDone));
+          } catch (e) {}
+        }
+
+        function updateHUD() {
+          hudSheetEl.textContent = poppedCount + ' / ' + TOTAL_BUBBLES;
+          hudSheetsEl.textContent = String(sheetsDone);
+          hudTotalEl.textContent = String(totalPops);
+          popBarEl.style.width = ((poppedCount / TOTAL_BUBBLES) * 100).toFixed(1) + '%';
+        }
+
+        function buildSheet() {
+          if (sheetFinishedTimer) {
+            clearTimeout(sheetFinishedTimer);
+            sheetFinishedTimer = null;
+          }
+          poppedCount = 0;
+          sheetEl.innerHTML = '';
+          for (var i = 0; i < TOTAL_BUBBLES; i++) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'bubble-cell';
+            btn.setAttribute('aria-label', 'Bubble ' + (i + 1));
+            btn.setAttribute('data-bubble-index', String(i));
+            sheetEl.appendChild(btn);
+          }
+          updateHUD();
+        }
+
+        function popBubble(el) {
+          if (!el || !el.classList || !el.classList.contains('bubble-cell')) return;
+          if (el.classList.contains('is-popped')) return;
+
+          el.classList.add('is-popped', 'just-popped');
+          el.setAttribute('aria-label', 'Popped bubble');
+          poppedCount++;
+          totalPops++;
+
+          var pitch = 0.88 + (Math.random() * 0.34);
+          SatiPlay.playPop(pitch);
+          saveTotals();
+          updateHUD();
+
+          if (poppedCount >= TOTAL_BUBBLES) {
+            sheetsDone++;
+            saveTotals();
+            updateHUD();
+            SatiPlay.playChord([523.25, 659.25, 783.99, 1046.5], 0.3);
+            SatiPlay.showToast('Sheet cleared! Unwrapping a fresh one...');
+            sheetFinishedTimer = setTimeout(function () {
+              buildSheet();
+            }, 900);
+          }
+        }
+
+        function popAtPoint(clientX, clientY) {
+          var target = document.elementFromPoint(clientX, clientY);
+          if (target && target.classList && target.classList.contains('bubble-cell')) {
+            popBubble(target);
+          }
+        }
+
+        sheetEl.addEventListener('pointerdown', function (e) {
+          e.preventDefault();
+          isSwiping = true;
+          popAtPoint(e.clientX, e.clientY);
+        });
+
+        sheetEl.addEventListener('pointermove', function (e) {
+          if (!isSwiping) return;
+          e.preventDefault();
+          popAtPoint(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('pointerup', function () {
+          isSwiping = false;
+        });
+
+        window.addEventListener('pointercancel', function () {
+          isSwiping = false;
+        });
+
+        // Keyboard accessibility for individual bubbles
+        sheetEl.addEventListener('click', function (e) {
+          var target = e.target;
+          if (target && target.classList && target.classList.contains('bubble-cell')) {
+            popBubble(target);
+          }
+        });
+
+        // Prevent mobile scrolling while swiping across bubbles
+        sheetEl.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+        sheetEl.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+
+        btnRestart.addEventListener('click', function () {
+          SatiPlay.playClick();
+          buildSheet();
+        });
+
+        btnCopy.addEventListener('click', function () {
+          var text = [
+            'SatiPlay — Bubble Pop',
+            'Total Bubbles Popped: ' + totalPops,
+            'Full Sheets Cleared: ' + sheetsDone,
+          ].join('\n');
+          SatiPlay.copyText(text, btnCopy);
+        });
+
+        buildSheet();
+      })();
+    </script>
+  </body>
+</html>

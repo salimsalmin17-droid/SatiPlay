@@ -135,6 +135,51 @@
     }
   }
 
+  function playPop(pitchVariation) {
+    var ctx = ensureAudioContext();
+    if (!ctx) return;
+    var now = ctx.currentTime;
+    var mult = pitchVariation || 0.9 + Math.random() * 0.28;
+
+    // Pitch-drop body (elastic bubble pop)
+    var osc = ctx.createOscillator();
+    var oscGain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(640 * mult, now);
+    osc.frequency.exponentialRampToValueAtTime(115 * mult, now + 0.058);
+    oscGain.gain.setValueAtTime(0.0001, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.24, now + 0.006);
+    oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.068);
+    osc.connect(oscGain);
+    oscGain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.075);
+
+    // Crisp plastic snap burst
+    var bufferSize = Math.floor(ctx.sampleRate * 0.028);
+    var buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    var data = buffer.getChannelData(0);
+    for (var i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.8);
+    }
+    var noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    var filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1900 * mult, now);
+    filter.Q.value = 1.6;
+
+    var nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.18, now);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+
+    noise.connect(filter);
+    filter.connect(nGain);
+    nGain.connect(ctx.destination);
+    noise.start(now);
+  }
+
   function getBestScore(gameId) {
     var raw = safeGetStorage('satiplay_best_' + gameId);
     if (raw === null) return null;
@@ -311,8 +356,11 @@
       var el = bestEls[k];
       var id = el.getAttribute('data-best-game');
       var suffix = el.getAttribute('data-best-suffix') || '';
+      var label = el.getAttribute('data-best-label') || 'Best';
+      var decAttr = el.getAttribute('data-best-decimals');
+      var decimals = decAttr === null ? 1 : parseInt(decAttr, 10);
       var best = getBestScore(id);
-      el.textContent = best === null ? 'No score yet' : 'Best: ' + best.toFixed(1) + suffix;
+      el.textContent = best === null ? 'No score yet' : label + ': ' + best.toFixed(isNaN(decimals) ? 1 : decimals) + suffix;
     }
   }
 
@@ -330,6 +378,7 @@
     playClick: playClick,
     playSlice: playSlice,
     playChord: playChord,
+    playPop: playPop,
     getBestScore: getBestScore,
     saveBestScore: saveBestScore,
     getDailyBest: getDailyBest,
