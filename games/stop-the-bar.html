@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stop the Bar — SatiPlay</title>
+    <meta name="description" content="Tap to stop the moving bar right on the center target. Every hit makes it faster." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../style.css" />
+    <style>
+      .bar-arena {
+        position: relative;
+        padding: 44px 18px 40px;
+        border-radius: calc(var(--radius-lg) - 8px);
+        background: #fbfcfe;
+        border: 1px solid var(--border);
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        overscroll-behavior: contain;
+        cursor: pointer;
+      }
+
+      .bar-feedback {
+        text-align: center;
+        min-height: 52px;
+        margin-bottom: 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+      }
+
+      .bar-verdict {
+        font-family: var(--font-display);
+        font-size: 1.55rem;
+        font-weight: 700;
+        line-height: 1.15;
+        color: var(--text);
+      }
+
+      .bar-verdict.is-perfect {
+        color: var(--success);
+      }
+
+      .bar-verdict.is-good {
+        color: var(--stop-bar);
+      }
+
+      .bar-verdict.is-miss {
+        color: var(--half-cut);
+      }
+
+      .bar-detail {
+        font-family: var(--font-mono);
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+
+      .bar-track {
+        position: relative;
+        width: 100%;
+        height: 68px;
+        border-radius: 14px;
+        background: #ede9fe;
+        border: 2px solid #ddd6fe;
+        overflow: visible;
+      }
+
+      .bar-zone-safe {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(124, 58, 237, 0.22);
+        border-left: 1px solid rgba(124, 58, 237, 0.38);
+        border-right: 1px solid rgba(124, 58, 237, 0.38);
+        pointer-events: none;
+      }
+
+      .bar-zone-perfect {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(13, 148, 136, 0.3);
+        pointer-events: none;
+      }
+
+      .bar-center-line {
+        position: absolute;
+        top: -12px;
+        bottom: -12px;
+        left: 50%;
+        width: 2px;
+        transform: translateX(-50%);
+        background: #152033;
+        opacity: 0.55;
+        pointer-events: none;
+      }
+
+      .bar-last-marker {
+        position: absolute;
+        top: -6px;
+        bottom: -6px;
+        width: 3px;
+        transform: translateX(-50%);
+        background: rgba(21, 32, 51, 0.35);
+        border-radius: 2px;
+        pointer-events: none;
+        display: none;
+      }
+
+      .bar-marker {
+        position: absolute;
+        top: -10px;
+        bottom: -10px;
+        left: 50%;
+        width: 12px;
+        border-radius: 6px;
+        transform: translateX(-50%);
+        background: var(--stop-bar);
+        box-shadow: 0 4px 14px rgba(124, 58, 237, 0.42);
+        pointer-events: none;
+        will-change: left, transform;
+      }
+
+      .bar-marker.is-hit-perfect {
+        background: var(--clean-it);
+        box-shadow: 0 4px 18px rgba(13, 148, 136, 0.5);
+      }
+
+      .bar-marker.is-miss {
+        background: var(--half-cut);
+        box-shadow: 0 4px 16px rgba(229, 83, 61, 0.45);
+      }
+
+      @keyframes track-pulse {
+        0% {
+          transform: scale(1);
+        }
+        40% {
+          transform: scale(1.015);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .bar-track.pulse {
+        animation: track-pulse 220ms var(--ease-out);
+      }
+
+      .bar-legend {
+        display: flex;
+        justify-content: center;
+        gap: 18px;
+        margin-top: 22px;
+        font-size: 0.82rem;
+        color: var(--text-soft);
+        font-weight: 600;
+        flex-wrap: wrap;
+      }
+
+      .bar-stop-btn {
+        width: 100%;
+        min-height: 62px;
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        margin-top: 16px;
+      }
+    </style>
+  </head>
+  <body class="theme-stop-bar">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="../index.html">SatiPlay</a>
+
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../index.html">Games</a>
+          <a href="../about.html">About</a>
+          <a href="../contact.html">Contact</a>
+          <a href="../privacy.html">Privacy</a>
+        </nav>
+
+        <div class="header-action">
+          <button type="button" class="btn-sound" data-sound-toggle aria-pressed="true">Sound On</button>
+          <button
+            type="button"
+            class="menu-toggle"
+            data-menu-toggle
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav" class="mobile-nav" data-mobile-nav aria-label="Mobile navigation">
+        <a href="../index.html">Games</a>
+        <a href="../about.html">About</a>
+        <a href="../contact.html">Contact</a>
+        <a href="../privacy.html">Privacy</a>
+      </nav>
+    </header>
+
+    <main class="game-page">
+      <div class="container">
+        <div class="game-shell">
+          <div class="game-breadcrumb">
+            <a class="back-link" href="../index.html">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              Back to all games
+            </a>
+            <span class="game-meta-top">Timing reflex · Speeds up each hit</span>
+          </div>
+
+          <div class="game-header">
+            <h1>Stop the Bar</h1>
+            <p class="how-to">Tap <strong>Stop</strong> (or press Space) when the moving bar crosses the center line. Every hit makes the next pass faster.</p>
+          </div>
+
+          <div class="game-hud" aria-live="polite">
+            <div class="hud-item">
+              <span class="hud-label">Streak</span>
+              <span class="hud-value tabular" id="hud-streak">0</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">Speed</span>
+              <span class="hud-value tabular" id="hud-speed">1.0x</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">Best Streak</span>
+              <span class="hud-value tabular" id="hud-best">0</span>
+            </div>
+          </div>
+
+          <section class="play-card" aria-label="Stop the Bar game board">
+            <div class="bar-arena" id="bar-arena" role="button" tabindex="0" aria-label="Tap to stop the moving bar">
+              <div class="bar-feedback" aria-live="polite">
+                <span class="bar-verdict" id="bar-verdict">Ready</span>
+                <span class="bar-detail tabular" id="bar-detail">Hit Start or tap Stop in the center</span>
+              </div>
+
+              <div class="bar-track" id="bar-track">
+                <div class="bar-zone-safe" id="zone-safe"></div>
+                <div class="bar-zone-perfect" id="zone-perfect"></div>
+                <div class="bar-center-line"></div>
+                <div class="bar-last-marker" id="last-marker"></div>
+                <div class="bar-marker" id="bar-marker"></div>
+              </div>
+
+              <div class="bar-legend" aria-hidden="true">
+                <span>Teal center: Dead center</span>
+                <span>Violet zone: Safe hit</span>
+                <span>Space / Tap anywhere</span>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-accent bar-stop-btn" id="btn-action">Start</button>
+
+            <div class="result-panel is-hidden" id="result-panel" aria-live="polite">
+              <div class="split-readout">
+                <div class="side-stat">
+                  <span class="side-label" style="color: var(--stop-bar);">Final Streak</span>
+                  <span class="side-pct tabular" id="res-streak">0</span>
+                </div>
+                <div class="round-badge-text">
+                  <span class="round-score tabular" id="res-accuracy">0.0%</span>
+                  <span class="round-verdict" id="res-verdict">Game Over</span>
+                </div>
+                <div class="side-stat">
+                  <span class="side-label" style="color: var(--text-muted);">Best Streak</span>
+                  <span class="side-pct tabular" id="res-best">0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="game-controls">
+              <button type="button" class="btn btn-secondary" id="btn-restart">Restart</button>
+              <button type="button" class="btn btn-secondary" id="btn-copy">Copy Score</button>
+            </div>
+          </section>
+
+          <!-- Empty advertisement space with generous separation below the game area -->
+          <aside class="ad-slot-wrapper" aria-label="Advertisement">
+            <span class="ad-slot-label">Advertisement</span>
+            <div class="ad-slot">
+              <span>Ad space reserved</span>
+            </div>
+          </aside>
+
+          <section class="more-games" aria-label="More mini games">
+            <h2>More on SatiPlay</h2>
+            <div class="more-games-grid">
+              <a class="mini-game-link" href="../index.html">
+                <strong>All Games</strong>
+                <span>Back to home</span>
+              </a>
+              <a class="mini-game-link" href="half-cut.html">
+                <strong>Half Cut</strong>
+                <span>Live · Daily 50:50</span>
+              </a>
+              <a class="mini-game-link" href="perfect-circle.html">
+                <strong>Perfect Circle</strong>
+                <span>Live · One-stroke loop</span>
+              </a>
+              <a class="mini-game-link" href="clean-it.html">
+                <strong>Clean It</strong>
+                <span>Live · Scrub &amp; timer</span>
+              </a>
+              <a class="mini-game-link" href="bubble-pop.html">
+                <strong>Bubble Pop</strong>
+                <span>Live · Tap or swipe</span>
+              </a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span class="footer-copy">© <span data-current-year>2026</span> SatiPlay. All rights reserved.</span>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="../about.html">About</a>
+          <a href="../contact.html">Contact</a>
+          <a href="../privacy.html">Privacy Policy</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="../common.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        var GAME_ID = 'stop-the-bar';
+        var BASE_SPEED = 0.68; // track widths per second (0..1 -> 1..0)
+        var PERFECT_HALF = 2.0; // +/- 2% of track width
+        var SAFE_HALF_START = 10.5; // +/- 10.5% initially, narrows slightly as streak grows
+        var SAFE_HALF_MIN = 4.5;
+
+        var arenaEl = document.getElementById('bar-arena');
+        var trackEl = document.getElementById('bar-track');
+        var zoneSafeEl = document.getElementById('zone-safe');
+        var zonePerfectEl = document.getElementById('zone-perfect');
+        var lastMarkerEl = document.getElementById('last-marker');
+        var markerEl = document.getElementById('bar-marker');
+        var verdictEl = document.getElementById('bar-verdict');
+        var detailEl = document.getElementById('bar-detail');
+        var hudStreakEl = document.getElementById('hud-streak');
+        var hudSpeedEl = document.getElementById('hud-speed');
+        var hudBestEl = document.getElementById('hud-best');
+        var btnAction = document.getElementById('btn-action');
+        var btnRestart = document.getElementById('btn-restart');
+        var btnCopy = document.getElementById('btn-copy');
+        var resultPanel = document.getElementById('result-panel');
+        var resStreakEl = document.getElementById('res-streak');
+        var resAccuracyEl = document.getElementById('res-accuracy');
+        var resVerdictEl = document.getElementById('res-verdict');
+        var resBestEl = document.getElementById('res-best');
+
+        var state = 'ready'; // 'ready' | 'running' | 'paused_hit' | 'gameover'
+        var pos = 50; // 0..100
+        var dir = 1;
+        var streak = 0;
+        var closestOffset = null;
+        var lastOffset = null;
+        var currentSpeed = BASE_SPEED;
+        var safeHalf = SAFE_HALF_START;
+        var rafId = null;
+        var lastFrameTime = 0;
+        var resumeTimer = null;
+
+        function computeZones() {
+          safeHalf = Math.max(SAFE_HALF_MIN, SAFE_HALF_START - streak * 0.35);
+          zoneSafeEl.style.width = (safeHalf * 2).toFixed(2) + '%';
+          zonePerfectEl.style.width = (PERFECT_HALF * 2).toFixed(2) + '%';
+        }
+
+        function computeSpeed() {
+          currentSpeed = Math.min(2.65, BASE_SPEED + streak * 0.11);
+        }
+
+        function updateHUD() {
+          hudStreakEl.textContent = String(streak);
+          hudSpeedEl.textContent = (currentSpeed / BASE_SPEED).toFixed(1) + 'x';
+          var best = SatiPlay.getBestScore(GAME_ID);
+          hudBestEl.textContent = best === null ? '0' : String(Math.round(best));
+        }
+
+        function triggerTrackPulse() {
+          trackEl.classList.remove('pulse');
+          void trackEl.offsetWidth;
+          trackEl.classList.add('pulse');
+        }
+
+        function setVerdict(text, cls, detail) {
+          verdictEl.textContent = text;
+          verdictEl.className = 'bar-verdict' + (cls ? ' ' + cls : '');
+          detailEl.textContent = detail;
+        }
+
+        function frame(ts) {
+          if (state !== 'running') {
+            rafId = null;
+            return;
+          }
+          if (!lastFrameTime) lastFrameTime = ts;
+          var dt = Math.min(0.05, (ts - lastFrameTime) / 1000);
+          lastFrameTime = ts;
+
+          pos += dir * currentSpeed * 100 * dt;
+          if (pos >= 99) {
+            pos = 99;
+            dir = -1;
+          } else if (pos <= 1) {
+            pos = 1;
+            dir = 1;
+          }
+
+          markerEl.style.left = pos.toFixed(3) + '%';
+          rafId = requestAnimationFrame(frame);
+        }
+
+        function startMoving() {
+          if (resumeTimer) {
+            clearTimeout(resumeTimer);
+            resumeTimer = null;
+          }
+          markerEl.className = 'bar-marker';
+          computeZones();
+          computeSpeed();
+          updateHUD();
+          state = 'running';
+          btnAction.textContent = 'STOP!';
+          lastFrameTime = 0;
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(frame);
+        }
+
+        function startNewRun() {
+          if (resumeTimer) {
+            clearTimeout(resumeTimer);
+            resumeTimer = null;
+          }
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          streak = 0;
+          closestOffset = null;
+          lastOffset = null;
+          pos = 4;
+          dir = 1;
+          markerEl.style.left = pos + '%';
+          lastMarkerEl.style.display = 'none';
+          resultPanel.classList.add('is-hidden');
+          setVerdict('Go!', '', 'Tap STOP when the bar hits the center');
+          SatiPlay.playClick();
+          startMoving();
+        }
+
+        function evaluateStop() {
+          if (state !== 'running') return;
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+
+          var offset = Math.abs(pos - 50);
+          lastOffset = offset;
+          if (closestOffset === null || offset < closestOffset) {
+            closestOffset = offset;
+          }
+
+          lastMarkerEl.style.left = pos.toFixed(2) + '%';
+          lastMarkerEl.style.display = 'block';
+
+          if (offset <= PERFECT_HALF) {
+            streak++;
+            var saveP = SatiPlay.saveBestScore(GAME_ID, streak, true);
+            markerEl.className = 'bar-marker is-hit-perfect';
+            triggerTrackPulse();
+            setVerdict('Dead Center!', 'is-perfect', offset.toFixed(1) + '% off · ' + (saveP.isNew ? 'New best!' : 'Speeding up...'));
+            SatiPlay.playChord([523.25, 659.25, 783.99, 1046.5], 0.24);
+            state = 'paused_hit';
+            updateHUD();
+            btnAction.textContent = 'Get Ready...';
+            resumeTimer = setTimeout(function () {
+              // Randomize starting edge slightly so players can't memorize rhythm blindly
+              dir = Math.random() > 0.5 ? 1 : -1;
+              pos = dir === 1 ? 2 : 98;
+              markerEl.style.left = pos + '%';
+              setVerdict('Keep going!', 'is-good', 'Streak ' + streak + ' · Tap STOP at center');
+              startMoving();
+            }, 560);
+          } else if (offset <= safeHalf) {
+            streak++;
+            var saveG = SatiPlay.saveBestScore(GAME_ID, streak, true);
+            triggerTrackPulse();
+            setVerdict('Nice Hit!', 'is-good', offset.toFixed(1) + '% off · ' + (saveG.isNew ? 'New best!' : 'Faster next pass'));
+            SatiPlay.playChord([440, 554.37], 0.18);
+            state = 'paused_hit';
+            updateHUD();
+            btnAction.textContent = 'Get Ready...';
+            resumeTimer = setTimeout(function () {
+              dir = Math.random() > 0.5 ? 1 : -1;
+              pos = dir === 1 ? 2 : 98;
+              markerEl.style.left = pos + '%';
+              setVerdict('Keep going!', 'is-good', 'Streak ' + streak + ' · Tap STOP at center');
+              startMoving();
+            }, 560);
+          } else {
+            // Missed — Game Over
+            state = 'gameover';
+            markerEl.className = 'bar-marker is-miss';
+            var bestRes = SatiPlay.saveBestScore(GAME_ID, streak, true);
+            var bestAcc = closestOffset === null ? 0 : Math.max(0, 100 - closestOffset * 2);
+            setVerdict('Missed!', 'is-miss', offset.toFixed(1) + '% off center');
+            SatiPlay.playTone(210, 0.28, 'sawtooth', 0.08, 0);
+
+            resStreakEl.textContent = String(streak);
+            resAccuracyEl.textContent = bestAcc.toFixed(1) + '%';
+            resBestEl.textContent = String(Math.round(bestRes.best));
+            resVerdictEl.textContent = bestRes.isNew && streak > 0 ? 'New Best Streak!' : 'Closest accuracy';
+            resultPanel.classList.remove('is-hidden');
+            btnAction.textContent = 'Play Again';
+            updateHUD();
+          }
+        }
+
+        function handleAction() {
+          if (state === 'ready' || state === 'gameover') {
+            startNewRun();
+          } else if (state === 'running') {
+            evaluateStop();
+          }
+        }
+
+        function buildShareText() {
+          var best = Math.round(SatiPlay.getBestScore(GAME_ID) || 0);
+          var lines = ['SatiPlay — Stop the Bar'];
+          if (streak > 0 || state === 'gameover') {
+            lines.push('Streak: ' + streak);
+          }
+          if (closestOffset !== null) {
+            lines.push('Closest Hit: ' + closestOffset.toFixed(1) + '% off center');
+          }
+          lines.push('Best Streak: ' + best);
+          return lines.join('\n');
+        }
+
+        btnAction.addEventListener('pointerdown', function (e) {
+          e.preventDefault();
+          handleAction();
+        });
+
+        // Allow clicking button via keyboard Enter/Space without double firing
+        btnAction.addEventListener('click', function (e) {
+          if (e.detail === 0) handleAction();
+        });
+
+        arenaEl.addEventListener('pointerdown', function (e) {
+          e.preventDefault();
+          handleAction();
+        });
+
+        btnRestart.addEventListener('click', function () {
+          startNewRun();
+        });
+
+        btnCopy.addEventListener('click', function () {
+          SatiPlay.copyText(buildShareText(), btnCopy);
+        });
+
+        window.addEventListener('keydown', function (e) {
+          if (e.code === 'Space' || e.key === ' ') {
+            if (document.activeElement && document.activeElement.tagName === 'BUTTON' && document.activeElement !== btnAction) {
+              return;
+            }
+            e.preventDefault();
+            handleAction();
+          }
+        });
+
+        computeZones();
+        computeSpeed();
+        updateHUD();
+      })();
+    </script>
+  </body>
+</html>

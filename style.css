@@ -32,6 +32,7 @@
   --bubble-pop-soft: #fffbeb;
 
   --stop-bar: #7c3aed;
+  --stop-bar-dark: #6d28d9;
   --stop-bar-soft: #f5f3ff;
 
   --success: #0f766e;
@@ -522,6 +523,7 @@ main {
   --card-accent: var(--stop-bar);
   --card-soft: var(--stop-bar-soft);
   --game-accent: var(--stop-bar);
+  --game-accent-dark: var(--stop-bar-dark);
 }
 
 /* Home quiet info row */
