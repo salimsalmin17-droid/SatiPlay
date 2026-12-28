@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clean It — SatiPlay</title>
+    <meta name="description" content="Scrub away a dusty glass screen until it shines, tracking your clean percentage and speed." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body class="theme-clean-it">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="../index.html">SatiPlay</a>
+
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../index.html">Games</a>
+          <a href="../about.html">About</a>
+          <a href="../contact.html">Contact</a>
+          <a href="../privacy.html">Privacy</a>
+        </nav>
+
+        <div class="header-action">
+          <button type="button" class="btn-sound" data-sound-toggle aria-pressed="true">Sound On</button>
+          <button
+            type="button"
+            class="menu-toggle"
+            data-menu-toggle
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav" class="mobile-nav" data-mobile-nav aria-label="Mobile navigation">
+        <a href="../index.html">Games</a>
+        <a href="../about.html">About</a>
+        <a href="../contact.html">Contact</a>
+        <a href="../privacy.html">Privacy</a>
+      </nav>
+    </header>
+
+    <main class="game-page">
+      <div class="container">
+        <div class="game-shell">
+          <div class="game-breadcrumb">
+            <a class="back-link" href="../index.html">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              Back to all games
+            </a>
+            <span class="game-meta-top">Relaxing scrub · Speed timer</span>
+          </div>
+
+          <div class="game-header">
+            <h1>Clean It</h1>
+            <p class="how-to">Drag across the dusty window to wipe it spotless. The timer starts on your first scrub.</p>
+          </div>
+
+          <div class="game-hud" aria-live="polite">
+            <div class="hud-item">
+              <span class="hud-label">Cleaned</span>
+              <span class="hud-value tabular" id="hud-pct">0.0%</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">Time</span>
+              <span class="hud-value tabular" id="hud-time">0.0s</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">Best Time</span>
+              <span class="hud-value tabular" id="hud-best">—</span>
+            </div>
+          </div>
+
+          <section class="play-card" aria-label="Clean It game board">
+            <div class="canvas-wrap" id="canvas-wrap">
+              <canvas id="clean-canvas" aria-label="Dusty glass scrubbing canvas" style="cursor: grab;"></canvas>
+              <span class="canvas-hint" id="canvas-hint">Rub the screen to wipe away dust</span>
+            </div>
+
+            <div class="split-bar" style="margin-top: 14px;" aria-label="Cleaning progress">
+              <div class="split-bar-a" id="clean-bar" style="width: 0%; background: var(--clean-it);"></div>
+            </div>
+
+            <div class="result-panel is-hidden" id="result-panel" aria-live="polite">
+              <div class="split-readout">
+                <div class="side-stat">
+                  <span class="side-label" style="color: var(--clean-it);">Cleaned</span>
+                  <span class="side-pct tabular" id="res-pct">100.0%</span>
+                </div>
+                <div class="round-badge-text">
+                  <span class="round-score tabular" id="res-time">0.0s</span>
+                  <span class="round-verdict" id="res-verdict">Spotless!</span>
+                </div>
+                <div class="side-stat">
+                  <span class="side-label" style="color: var(--text-muted);">Best Time</span>
+                  <span class="side-pct tabular" id="res-best">0.0s</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="game-controls">
+              <button type="button" class="btn btn-accent" id="btn-restart">New Mess</button>
+              <button type="button" class="btn btn-secondary" id="btn-copy">Copy Score</button>
+            </div>
+          </section>
+
+          <!-- Empty advertisement space with generous separation below the game area -->
+          <aside class="ad-slot-wrapper" aria-label="Advertisement">
+            <span class="ad-slot-label">Advertisement</span>
+            <div class="ad-slot">
+              <span>Ad space reserved</span>
+            </div>
+          </aside>
+
+          <section class="more-games" aria-label="More mini games">
+            <h2>More on SatiPlay</h2>
+            <div class="more-games-grid">
+              <a class="mini-game-link" href="../index.html">
+                <strong>All Games</strong>
+                <span>Back to home</span>
+              </a>
+              <a class="mini-game-link" href="half-cut.html">
+                <strong>Half Cut</strong>
+                <span>Live · Daily 50:50</span>
+              </a>
+              <a class="mini-game-link" href="perfect-circle.html">
+                <strong>Perfect Circle</strong>
+                <span>Live · One-stroke loop</span>
+              </a>
+              <div class="mini-game-link is-soon">
+                <strong>Bubble Pop</strong>
+                <span>Coming soon</span>
+              </div>
+              <div class="mini-game-link is-soon">
+                <strong>Stop the Bar</strong>
+                <span>Coming soon</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span class="footer-copy">© <span data-current-year>2026</span> SatiPlay. All rights reserved.</span>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="../about.html">About</a>
+          <a href="../contact.html">Contact</a>
+          <a href="../privacy.html">Privacy Policy</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="../common.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        var GAME_ID = 'clean-it';
+        var VW = 480;
+        var VH = 360;
+        var BRUSH_RADIUS = 38;
+        var COMPLETE_THRESHOLD = 98.2;
+        var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        var canvas = document.getElementById('clean-canvas');
+        var ctx = canvas.getContext('2d');
+        var wrap = document.getElementById('canvas-wrap');
+        var hintEl = document.getElementById('canvas-hint');
+        var hudPctEl = document.getElementById('hud-pct');
+        var hudTimeEl = document.getElementById('hud-time');
+        var hudBestEl = document.getElementById('hud-best');
+        var cleanBarEl = document.getElementById('clean-bar');
+        var resultPanel = document.getElementById('result-panel');
+        var resPctEl = document.getElementById('res-pct');
+        var resTimeEl = document.getElementById('res-time');
+        var resVerdictEl = document.getElementById('res-verdict');
+        var resBestEl = document.getElementById('res-best');
+        var btnRestart = document.getElementById('btn-restart');
+        var btnCopy = document.getElementById('btn-copy');
+
+        // Offscreen layers
+        var bgCanvas = document.createElement('canvas');
+        bgCanvas.width = VW;
+        bgCanvas.height = VH;
+        var bgCtx = bgCanvas.getContext('2d');
+
+        var dustCanvas = document.createElement('canvas');
+        dustCanvas.width = VW;
+        dustCanvas.height = VH;
+        var dustCtx = dustCanvas.getContext('2d');
+
+        var scaleX = 1;
+        var scaleY = 1;
+        var isScrubbing = false;
+        var lastPt = null;
+        var pointerPos = null;
+        var cleanedPct = 0;
+        var started = false;
+        var finished = false;
+        var startTime = 0;
+        var elapsedSec = 0;
+        var timerRaf = null;
+        var lastScrubSound = 0;
+        var hitHalfway = false;
+        var lastCheckAt = 0;
+        var sparkles = [];
+        var finishFade = 1;
+        var totalSamples = 0;
+        var sceneIndex = 0;
+
+        var SCENES = [
+          { skyTop: '#a7f3d0', skyBot: '#e0f2fe', sun: '#fcd34d', hill1: '#34d399', hill2: '#0d9488' },
+          { skyTop: '#bae6fd', skyBot: '#fef9c3', sun: '#fbbf24', hill1: '#38bdf8', hill2: '#0284c7' },
+          { skyTop: '#c7d2fe', skyBot: '#f0fdfa', sun: '#fde047', hill1: '#2dd4bf', hill2: '#0f766e' },
+        ];
+
+        function drawCleanBackdrop() {
+          var s = SCENES[sceneIndex % SCENES.length];
+          var grad = bgCtx.createLinearGradient(0, 0, 0, VH);
+          grad.addColorStop(0, s.skyTop);
+          grad.addColorStop(1, s.skyBot);
+          bgCtx.fillStyle = grad;
+          bgCtx.fillRect(0, 0, VW, VH);
+
+          // Soft sun glow
+          bgCtx.save();
+          bgCtx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+          bgCtx.beginPath();
+          bgCtx.arc(365, 88, 56, 0, Math.PI * 2);
+          bgCtx.fill();
+          bgCtx.fillStyle = s.sun;
+          bgCtx.beginPath();
+          bgCtx.arc(365, 88, 34, 0, Math.PI * 2);
+          bgCtx.fill();
+          bgCtx.restore();
+
+          // Fluffy clouds
+          drawCloud(bgCtx, 110, 92, 1.0);
+          drawCloud(bgCtx, 255, 66, 0.72);
+
+          // Rolling hills
+          bgCtx.fillStyle = s.hill1;
+          bgCtx.beginPath();
+          bgCtx.moveTo(0, VH);
+          bgCtx.lineTo(0, 232);
+          bgCtx.quadraticCurveTo(130, 175, 265, 238);
+          bgCtx.quadraticCurveTo(380, 200, VW, 224);
+          bgCtx.lineTo(VW, VH);
+          bgCtx.closePath();
+          bgCtx.fill();
+
+          bgCtx.fillStyle = s.hill2;
+          bgCtx.beginPath();
+          bgCtx.moveTo(0, VH);
+          bgCtx.lineTo(0, 286);
+          bgCtx.quadraticCurveTo(175, 238, 330, 290);
+          bgCtx.quadraticCurveTo(420, 268, VW, 276);
+          bgCtx.lineTo(VW, VH);
+          bgCtx.closePath();
+          bgCtx.fill();
+
+          // Glossy diagonal window reflections
+          bgCtx.save();
+          bgCtx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+          bgCtx.beginPath();
+          bgCtx.moveTo(58, 0);
+          bgCtx.lineTo(132, 0);
+          bgCtx.lineTo(0, 210);
+          bgCtx.lineTo(0, 108);
+          bgCtx.closePath();
+          bgCtx.fill();
+
+          bgCtx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+          bgCtx.beginPath();
+          bgCtx.moveTo(160, 0);
+          bgCtx.lineTo(192, 0);
+          bgCtx.lineTo(28, VH);
+          bgCtx.lineTo(0, VH);
+          bgCtx.closePath();
+          bgCtx.fill();
+          bgCtx.restore();
+        }
+
+        function drawCloud(c, x, y, sc) {
+          c.save();
+          c.translate(x, y);
+          c.scale(sc, sc);
+          c.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          c.beginPath();
+          c.arc(0, 0, 20, 0, Math.PI * 2);
+          c.arc(22, -8, 25, 0, Math.PI * 2);
+          c.arc(46, 0, 19, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+        }
+
+        function generateDustLayer() {
+          dustCtx.globalCompositeOperation = 'source-over';
+          dustCtx.clearRect(0, 0, VW, VH);
+
+          // Base warm foggy grime coat
+          var grad = dustCtx.createLinearGradient(0, 0, VW, VH);
+          grad.addColorStop(0, '#9aa5b4');
+          grad.addColorStop(0.5, '#adb6c4');
+          grad.addColorStop(1, '#8c96a5');
+          dustCtx.fillStyle = grad;
+          dustCtx.fillRect(0, 0, VW, VH);
+
+          // Layered smudge clouds for rich tactile grime
+          for (var i = 0; i < 42; i++) {
+            var sx = Math.random() * VW;
+            var sy = Math.random() * VH;
+            var sr = 36 + Math.random() * 64;
+            var g = dustCtx.createRadialGradient(sx, sy, 4, sx, sy, sr);
+            var tone = i % 2 === 0 ? 'rgba(116, 108, 98, 0.34)' : 'rgba(218, 214, 206, 0.32)';
+            g.addColorStop(0, tone);
+            g.addColorStop(1, 'rgba(150, 150, 150, 0)');
+            dustCtx.fillStyle = g;
+            dustCtx.beginPath();
+            dustCtx.arc(sx, sy, sr, 0, Math.PI * 2);
+            dustCtx.fill();
+          }
+
+          // Dust specks & grime dots
+          for (var j = 0; j < 650; j++) {
+            var dx = Math.random() * VW;
+            var dy = Math.random() * VH;
+            var dr = 0.8 + Math.random() * 2.8;
+            dustCtx.fillStyle = j % 3 === 0 ? 'rgba(90, 82, 74, 0.42)' : 'rgba(244, 240, 232, 0.42)';
+            dustCtx.beginPath();
+            dustCtx.arc(dx, dy, dr, 0, Math.PI * 2);
+            dustCtx.fill();
+          }
+
+          // Compute baseline sample count
+          var step = 8;
+          totalSamples = Math.ceil(VW / step) * Math.ceil(VH / step);
+        }
+
+        function measureCleanPercentage() {
+          var step = 8;
+          var data = dustCtx.getImageData(0, 0, VW, VH).data;
+          var cleanCount = 0;
+          var checked = 0;
+          for (var y = 0; y < VH; y += step) {
+            for (var x = 0; x < VW; x += step) {
+              var alpha = data[(y * VW + x) * 4 + 3];
+              checked++;
+              if (alpha < 75) cleanCount++;
+            }
+          }
+          totalSamples = checked || 1;
+          return (cleanCount / totalSamples) * 100;
+        }
+
+        function resizeCanvas() {
+          var rect = wrap.getBoundingClientRect();
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.max(1, Math.round(rect.width * dpr));
+          canvas.height = Math.max(1, Math.round(rect.height * dpr));
+          scaleX = canvas.width / VW;
+          scaleY = canvas.height / VH;
+          render();
+        }
+
+        function getVirtualPoint(ev) {
+          var rect = canvas.getBoundingClientRect();
+          return {
+            x: ((ev.clientX - rect.left) / rect.width) * VW,
+            y: ((ev.clientY - rect.top) / rect.height) * VH,
+          };
+        }
+
+        function playScrubSound() {
+          var nowMs = performance.now();
+          if (nowMs - lastScrubSound < 95) return;
+          lastScrubSound = nowMs;
+          if (!SatiPlay.getSoundEnabled()) return;
+
+          // Gentle soft swipe tone
+          var freq = 700 + Math.random() * 260;
+          SatiPlay.playTone(freq, 0.045, 'triangle', 0.025, 0);
+        }
+
+        function spawnBubbles(pt, count) {
+          if (prefersReducedMotion) return;
+          for (var i = 0; i < count; i++) {
+            var ang = Math.random() * Math.PI * 2;
+            var spd = 0.6 + Math.random() * 1.8;
+            sparkles.push({
+              x: pt.x + (Math.random() - 0.5) * BRUSH_RADIUS * 0.8,
+              y: pt.y + (Math.random() - 0.5) * BRUSH_RADIUS * 0.8,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 0.3,
+              r: 2.5 + Math.random() * 4.5,
+              life: 1,
+              color: i % 2 === 0 ? '#ffffff' : '#99f6e4',
+              star: false,
+            });
+          }
+        }
+
+        function spawnVictorySparkles() {
+          if (prefersReducedMotion) return;
+          var palette = ['#0d9488', '#ffffff', '#fcd34d', '#34d399'];
+          for (var i = 0; i < 36; i++) {
+            var sx = 40 + Math.random() * (VW - 80);
+            var sy = 40 + Math.random() * (VH - 80);
+            sparkles.push({
+              x: sx,
+              y: sy,
+              vx: (Math.random() - 0.5) * 1.6,
+              vy: -0.6 - Math.random() * 1.6,
+              r: 5 + Math.random() * 6,
+              life: 1.1 + Math.random() * 0.5,
+              color: palette[i % palette.length],
+              star: true,
+            });
+          }
+        }
+
+        function eraseAt(from, to) {
+          dustCtx.save();
+          dustCtx.globalCompositeOperation = 'destination-out';
+          dustCtx.lineCap = 'round';
+          dustCtx.lineJoin = 'round';
+          dustCtx.strokeStyle = 'rgba(0, 0, 0, 1)';
+          dustCtx.fillStyle = 'rgba(0, 0, 0, 1)';
+          dustCtx.lineWidth = BRUSH_RADIUS * 2;
+
+          dustCtx.beginPath();
+          dustCtx.moveTo(from.x, from.y);
+          dustCtx.lineTo(to.x, to.y);
+          dustCtx.stroke();
+
+          dustCtx.beginPath();
+          dustCtx.arc(to.x, to.y, BRUSH_RADIUS, 0, Math.PI * 2);
+          dustCtx.fill();
+          dustCtx.restore();
+
+          spawnBubbles(to, 2);
+          playScrubSound();
+        }
+
+        function drawStar(c, x, y, r, color) {
+          c.save();
+          c.translate(x, y);
+          c.fillStyle = color;
+          c.beginPath();
+          for (var i = 0; i < 4; i++) {
+            var a = (i * Math.PI) / 2;
+            c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+            c.lineTo(Math.cos(a + Math.PI / 4) * (r * 0.32), Math.sin(a + Math.PI / 4) * (r * 0.32));
+          }
+          c.closePath();
+          c.fill();
+          c.restore();
+        }
+
+        function drawSparkles() {
+          for (var i = 0; i < sparkles.length; i++) {
+            var p = sparkles[i];
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+            if (p.star) {
+              drawStar(ctx, p.x, p.y, p.r, p.color);
+            } else {
+              ctx.fillStyle = p.color;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+
+        function render() {
+          ctx.save();
+          ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+          ctx.clearRect(0, 0, VW, VH);
+
+          // Crisp clean window underneath
+          ctx.drawImage(bgCanvas, 0, 0);
+
+          // Remaining dust overlay
+          if (finishFade > 0.01) {
+            ctx.save();
+            ctx.globalAlpha = finishFade;
+            ctx.drawImage(dustCanvas, 0, 0);
+            ctx.restore();
+          }
+
+          // Subtle glass inner frame
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(3, 3, VW - 6, VH - 6);
+
+          // Soft sponge cursor indicator while scrubbing
+          if (isScrubbing && pointerPos && !finished) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(13, 148, 136, 0.85)';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(pointerPos.x, pointerPos.y, BRUSH_RADIUS * 0.92, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          drawSparkles();
+          ctx.restore();
+        }
+
+        function updateHUD() {
+          hudPctEl.textContent = cleanedPct.toFixed(1) + '%';
+          hudTimeEl.textContent = elapsedSec.toFixed(1) + 's';
+          cleanBarEl.style.width = Math.min(100, cleanedPct).toFixed(1) + '%';
+          var best = SatiPlay.getBestScore(GAME_ID);
+          hudBestEl.textContent = best === null ? '—' : best.toFixed(1) + 's';
+        }
+
+        function finishGame() {
+          if (finished) return;
+          finished = true;
+          isScrubbing = false;
+          pointerPos = null;
+          cleanedPct = 100;
+          elapsedSec = Number(((performance.now() - startTime) / 1000).toFixed(1));
+          canvas.style.cursor = 'default';
+
+          var saveRes = SatiPlay.saveBestScore(GAME_ID, elapsedSec, false); // lower time is better
+          resPctEl.textContent = '100.0%';
+          resTimeEl.textContent = elapsedSec.toFixed(1) + 's';
+          resBestEl.textContent = saveRes.best.toFixed(1) + 's';
+          resVerdictEl.textContent = saveRes.isNew ? 'New best time!' : elapsedSec <= 6.5 ? 'Lightning clean!' : 'Spotless!';
+          resultPanel.classList.remove('is-hidden');
+
+          SatiPlay.playChord([523.25, 659.25, 783.99, 1046.5], 0.36);
+          spawnVictorySparkles();
+          updateHUD();
+        }
+
+        function loop() {
+          if (started && !finished) {
+            elapsedSec = (performance.now() - startTime) / 1000;
+            hudTimeEl.textContent = elapsedSec.toFixed(1) + 's';
+          }
+
+          if (finished && finishFade > 0) {
+            finishFade = Math.max(0, finishFade - (prefersReducedMotion ? 1 : 0.08));
+          }
+
+          var alive = false;
+          for (var i = sparkles.length - 1; i >= 0; i--) {
+            var p = sparkles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= 0.032;
+            if (p.life <= 0) sparkles.splice(i, 1);
+            else alive = true;
+          }
+
+          render();
+
+          if ((started && !finished) || finishFade > 0 || alive) {
+            timerRaf = requestAnimationFrame(loop);
+          } else {
+            timerRaf = null;
+          }
+        }
+
+        function ensureLoop() {
+          if (!timerRaf) {
+            timerRaf = requestAnimationFrame(loop);
+          }
+        }
+
+        function checkProgress(force) {
+          var now = performance.now();
+          if (!force && now - lastCheckAt < 90) return;
+          lastCheckAt = now;
+          cleanedPct = measureCleanPercentage();
+
+          if (!hitHalfway && cleanedPct >= 50) {
+            hitHalfway = true;
+            SatiPlay.playTone(587.33, 0.14, 'sine', 0.07, 0);
+          }
+
+          updateHUD();
+          if (cleanedPct >= COMPLETE_THRESHOLD) {
+            finishGame();
+          }
+        }
+
+        function resetGame(nextScene) {
+          if (nextScene) {
+            sceneIndex++;
+            SatiPlay.playClick();
+          }
+          if (timerRaf) {
+            cancelAnimationFrame(timerRaf);
+            timerRaf = null;
+          }
+          isScrubbing = false;
+          lastPt = null;
+          pointerPos = null;
+          cleanedPct = 0;
+          started = false;
+          finished = false;
+          elapsedSec = 0;
+          hitHalfway = false;
+          sparkles = [];
+          finishFade = 1;
+          canvas.style.cursor = 'grab';
+          hintEl.classList.remove('is-hidden');
+          resultPanel.classList.add('is-hidden');
+
+          drawCleanBackdrop();
+          generateDustLayer();
+          updateHUD();
+          render();
+        }
+
+        function buildShareText() {
+          var best = SatiPlay.getBestScore(GAME_ID);
+          var lines = ['SatiPlay — Clean It'];
+          if (finished) {
+            lines.push('100.0% spotless in ' + elapsedSec.toFixed(1) + 's!');
+          } else {
+            lines.push('Progress: ' + cleanedPct.toFixed(1) + '% cleaned');
+          }
+          if (best !== null) {
+            lines.push('Best Time: ' + best.toFixed(1) + 's');
+          }
+          return lines.join('\n');
+        }
+
+        // --- Pointer / Touch Events ---
+        canvas.addEventListener('pointerdown', function (e) {
+          if (finished) return;
+          e.preventDefault();
+          if (canvas.setPointerCapture) {
+            try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+          if (!started) {
+            started = true;
+            startTime = performance.now();
+            hintEl.classList.add('is-hidden');
+          }
+          isScrubbing = true;
+          canvas.style.cursor = 'grabbing';
+          var pt = getVirtualPoint(e);
+          lastPt = pt;
+          pointerPos = pt;
+          eraseAt(pt, pt);
+          checkProgress(true);
+          ensureLoop();
+        });
+
+        canvas.addEventListener('pointermove', function (e) {
+          if (!isScrubbing || finished) return;
+          e.preventDefault();
+          var pt = getVirtualPoint(e);
+          pointerPos = pt;
+          eraseAt(lastPt || pt, pt);
+          lastPt = pt;
+          checkProgress(false);
+          ensureLoop();
+        });
+
+        function stopScrub() {
+          if (!isScrubbing) return;
+          isScrubbing = false;
+          lastPt = null;
+          pointerPos = null;
+          if (!finished) canvas.style.cursor = 'grab';
+          checkProgress(true);
+          render();
+        }
+
+        canvas.addEventListener('pointerup', stopScrub);
+        canvas.addEventListener('pointercancel', stopScrub);
+
+        // Keep page steady while scrubbing on mobile
+        wrap.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+        wrap.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+
+        btnRestart.addEventListener('click', function () {
+          resetGame(true);
+        });
+        btnCopy.addEventListener('click', function () {
+          SatiPlay.copyText(buildShareText(), btnCopy);
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        resetGame(false);
+        resizeCanvas();
+      })();
+    </script>
+  </body>
+</html>
+```

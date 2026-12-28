@@ -24,6 +24,7 @@
   --perfect-circle-soft: #eff6ff;
 
   --clean-it: #0d9488;
+  --clean-it-dark: #0f766e;
   --clean-it-soft: #f0fdfa;
 
   --bubble-pop: #d97706;
@@ -506,6 +507,7 @@ main {
   --card-accent: var(--clean-it);
   --card-soft: var(--clean-it-soft);
   --game-accent: var(--clean-it);
+  --game-accent-dark: var(--clean-it-dark);
 }
 
 .theme-bubble-pop {
